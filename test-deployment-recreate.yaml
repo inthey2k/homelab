@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: my-test
+  name: my-test
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: my-test
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: my-test
+    spec:
+      containers:
+      - image: httpd:2-alpine3.24
+        name: httpd
+        resources: {}
+status: {}

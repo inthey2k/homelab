@@ -9,18 +9,18 @@ spec:
   selector:
     matchLabels:
       app: my-test
-  strategy: 
+  strategy:
     type: RollingUpdate
-    rollingUpdate: 
-      maxUnavailable: 1
-      maxSurge: 1
+    rollingUpdate:
+      maxUnavailable: 2
+      maxSurge: 2
   template:
     metadata:
       labels:
         app: my-test
     spec:
       containers:
-      - image: httpd:alpine3.24
+      - image: httpd:2-alpine3.24
         name: httpd
         resources: {}
 status: {}
