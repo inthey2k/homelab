@@ -3,7 +3,7 @@
 ## Lektion 1 Installation von Rancher Desktop, kubectl und k9s
 
 ```console
-Saschas-MacBook-Pro:utm-backup-manager sascha$ brew install rancher-desktop kubectl k9s
+Saschas-MacBook-Pro:homelab sascha$ brew install rancher-desktop kubectl k9s
 ```
 
 - Anschließend überprüfen, ob alles läuft.
@@ -13,7 +13,7 @@ Saschas-MacBook-Pro:utm-backup-manager sascha$ brew install rancher-desktop kube
 - kubectl testen mit:
 
 ```console
-Saschas-MacBook-Pro:utm-backup-manager sascha$ kubectl get pods -A
+Saschas-MacBook-Pro:homelab sascha$ kubectl get pods -A
 NAMESPACE     NAME                                      READY   STATUS      RESTARTS      AGE
 kube-system   coredns-54996dc9b4-4rf9r                  1/1     Running     1 (61d ago)   63d
 kube-system   helm-install-traefik-crd-fm7tx            0/1     Completed   0             63d
@@ -56,7 +56,7 @@ MEM:     32%
 
 ### Command Completion (siehe auch https://kubernetes.io/docs/reference/kubectl/quick-reference/)
 
-- Damit die Kommandos für kubectl kann man mit der Tab-Taste vervollständigen, kann (z. B. "kubectl r" + Tab --> "kubectl run"), muss man die .bashrc bearbeiten und folgende Zeilen einfügen.
+- Damit man die Kommandos für kubectl man mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab --> "kubectl run"), muss man die .bashrc bearbeiten und folgende Zeilen einfügen.
 
 ```bash
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
@@ -72,13 +72,13 @@ MEM:     32%
 
 - Im Grunde ist Kubernetes eine Sammlung von VMs, die geordnet miteinander kommunizieren können, um die Arbeitslast aufzuteilen.
 
-- Darüber gibt es eine Steuerungsschicht, und die VMs sind jetzt Worker Nodes
+- Darüber gibt es eine Steuerungsschicht, und die VMs sind darunter Worker Nodes
 
-- Als Admin kann man dann sagen "Ich möchte von Image XY jetzt 40 Replicas haben und starten". Das Image wird durch eine YAML-Datei beschrieben.
+- Als Admin kann man z.B. sagen "Ich möchte von Image XY 10 Replicas haben und starten". Das Image wird durch eine YAML-Datei beschrieben.
 
 - Kubernetes kann dann berechnen, wieviele Nodes für die Anwendung benötigt werden, den Cluster skalieren und sie nach Bedarf erzeugen, um die Instanzen der Anwendung XY laufen zu lassen.
 
-- Wenn dann z. B. ein Container crasht, kann Kubernetes automatisch einen neuen starten, um die Zahl 40 einzuhalten
+- Wenn dann z. B. ein Container crasht, kann Kubernetes automatisch einen neuen starten, um die vorgegebene Zahl der Replicas einzuhalten
 
 - Man kann auch regel- oder zeitplangesteuert automatisch neue Nodes hinzufügen oder sie entfernen, je nach Last auf dem System
 
@@ -88,13 +88,13 @@ MEM:     32%
 
 - Es gibt:
 
-- "Single Container" - Am häufigsten, da Kubernetes keine Container direkt verwaltet
+  - "Single Container" - Am häufigsten, da Kubernetes keine Container direkt verwaltet
 
-- "Multiple Container" - Ein Pod mit mehreren Containern, die zusammen gehören
+  - "Multiple Container" - Ein Pod mit mehreren Containern, die zusammen gehören
 
-- "Init-Container" - kann z. B. prüfen, ob bestimmte Voraussetzungen für einen Start gegeben sind. Z. B., ob eine DB erreichbar ist. Schlägt das fehl, wird der Pod nicht gestartet, weil sinnlos.
+  - "Init-Container" - kann z. B. prüfen, ob bestimmte Voraussetzungen für einen Start gegeben sind. Z. B., ob eine DB erreichbar ist. Schlägt das fehl, wird der Pod nicht gestartet, weil sinnlos.
 
-- "Ephemeral Container" - "Vergängliche Container" können z. B. in einen laufenden Pod 'injiziert' werden zum Debugging
+  - "Ephemeral Container" - "Vergängliche Container" können z. B. in einen laufenden Pod 'injiziert' werden zum Debugging
 
 - Starten eines Pods auf der shell: `$> kubectl run <name> --image=<image>`
 
@@ -169,7 +169,7 @@ spec:
     name: nginx-from-yaml
 ```
 
-- Um aus der YAML-Datei einen Pod zu erzeugen, gibt es zwei Möglichkeiten:
+Um aus der YAML-Datei einen Pod zu erzeugen, gibt es zwei Möglichkeiten: create und apply
 
 - `kubectl create --save-config -f nginx-from-yaml.yaml` (Legt den Pod neu an) oder
 
@@ -179,7 +179,7 @@ spec:
 
 ## Lektion 5 Interaktionen mit einem Pod
 
-- Erweiterte Auflistung der aktuellen Pods in dem Namespace:
+Erweiterte Auflistung der aktuellen Pods in dem Namespace:
 
 ```console
 Saschas-MacBook-Pro:homelab sascha$  k get pods -o wide
@@ -191,7 +191,7 @@ Saschas-MacBook-Pro:homelab sascha$ k delete pod nginx-from-yaml
 pod "nginx-from-yaml" deleted from default namespace
 ```
 
-- Kommando IN EINEM Pod ausführen:
+Kommando IN EINEM Pod ausführen:
 
 Die Option "`-it`" bedeutet quasi "interaktive Shell", dabei ist i=StdIn wird an Container geleitet, und t=StdIn ist ein TTY
 
@@ -200,7 +200,7 @@ Saschas-MacBook-Pro:homelab sascha$ k exec -it nginx-from-docs -- /bin/bash
 root@nginx-from-docs:/#
 ```
 
-- Jetzt ist man IM pod
+Jetzt ist man IM pod
 
 ```console
 root@nginx-from-docs:/# cat /etc/os-release
@@ -231,11 +231,11 @@ lrwxrwxrwx 1 root root   22 Dec  4  2018 modules -> /usr/lib/nginx/modules
 root@nginx-from-docs:/etc/nginx#
 ```
 
-- Man sieht: es ist hier ein voll funktionsfähiges Linux-Betriebssystem. In diesem Fall Debian
+Man sieht: es ist hier ein voll funktionsfähiges Linux-Betriebssystem. In diesem Fall Debian
 
-- Verlassen des Pods mit Ctrl+D, dann ist man zurück auf der Shell des Hosts
+Verlassen des Pods mit Ctrl+D, dann ist man zurück auf der Shell des Hosts
 
-- Man kann auch von einem Pod aus einen anderen anfunken. Z. B. ein ping vom apache-Pod auf den nginx-Pod:
+Man kann auch von einem Pod aus einen anderen anfunken. Z. B. ein ping vom apache-Pod auf den nginx-Pod:
 
 ```console
 Saschas-MacBook-Pro:homelab sascha$ k exec -it apache -- /bin/bash
@@ -335,7 +335,7 @@ status: {}
 
 Was hier unter "template" steht, ist das Manifest, das einen Pod beschreibt
 
-- Das erzeugte YAML anwenden:
+Das erzeugte YAML anwenden:
 
 ```console
 Saschas-MacBook-Pro:homelab sascha$ k apply -f test-deployment.yaml
@@ -354,7 +354,7 @@ nginx-from-docs            1/1     Running   0          56m     10.42.0.40   lim
 
 Es laufen also jetzt die 5 Instanzen des httpd-Pods, wie im YAML beschrieben.
 
-- Replica Sets werden vom Deployment gesteuert. Das sind die tatsächlichen Repliken der Pods
+Replica Sets werden vom Deployment gesteuert. Das sind die tatsächlichen Repliken der Pods
 
 ```console
 Saschas-MacBook-Pro:homelab sascha$ k get replicasets.apps
@@ -400,7 +400,7 @@ WICHTIG: Kubernetes verwaltet die Replica Sets selbst. Die sollte man als User b
 
 Siehe https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/#when-to-use-a-replicaset
 
-- Ein sehr schönes Feature ist das Rolling Update, bei dem Kubernetes bei Änderungen einen Pod nach dem anderen aktualisiert. Die Alternative wäre "Recreate". Da werden dann alle gekillt und neu gebaut.
+Ein sehr schönes Feature ist das Rolling Update, bei dem Kubernetes bei Änderungen einen Pod nach dem anderen aktualisiert. Die Alternative wäre "Recreate". Da werden dann alle gekillt und neu gebaut.
 
 Beispiel: Wir ändern im YAML file den Namen des Images für Apache in ein bestimmtes Tag (siehe https://hub.docker.com/_/httpd#supported-tags-and-respective-dockerfile-links). Nehmen wir z. B. "alpine3.24".
 
