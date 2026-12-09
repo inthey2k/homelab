@@ -7,9 +7,7 @@ Saschas-MacBook-Pro:homelab sascha$ brew install rancher-desktop kubectl k9s
 ```
 
 - Anschließend überprüfen, ob alles läuft.
-
-- Desktop starten über Application Menü in MacOS
-
+- Desktop über Application Menü in macOS starten
 - kubectl testen mit:
 
 ```console
@@ -56,7 +54,7 @@ MEM:     32%
 
 ### Command Completion (siehe auch https://kubernetes.io/docs/reference/kubectl/quick-reference/)
 
-- Damit man die Kommandos für kubectl man mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab --> "kubectl run"), muss man die .bashrc bearbeiten und folgende Zeilen einfügen.
+- Damit man die Kommandos für kubectl man mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab → "kubectl run"), muss man `.bashrc` bearbeiten und folgende Zeilen einfügen.
 
 ```bash
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
@@ -104,7 +102,7 @@ Beispiel: `kubectl run apache2 --image=httpd` startet einen Pod mit Apache2 (htt
 
 Kubernetes sorgt dafür, dass das Ding läuft. Wenn ich den Pod im Rancher Desktop stoppe, wird der automatisch neu gestartet.
 
-- Wenn ich den Pod nicht automatisch neustarten lassen will, dann muss ich die Option `--restart=Never` mitgeben.
+- Wenn ich den Pod nicht automatisch neu starten lassen will, dann muss ich die Option `--restart=Never` mitgeben.
 
 - `kubectl get pods`  Zeigt alle Pods im aktuellen Namespace
 
@@ -128,7 +126,7 @@ Dieses Kommando simuliert den Request an den Cluster, einen neuen Pod zu erzeuge
 
 `-o yaml` ist das Outputformat
 
-Das ganze wird dann umgeleitet in die Datei `nginx-from-yaml.yaml`
+Das Ganze wird dann umgeleitet in die Datei `nginx-from-yaml.yaml`
 
 Ergebnis:
 
@@ -231,7 +229,7 @@ lrwxrwxrwx 1 root root   22 Dec  4  2018 modules -> /usr/lib/nginx/modules
 root@nginx-from-docs:/etc/nginx#
 ```
 
-Man sieht: es ist hier ein voll funktionsfähiges Linux-Betriebssystem. In diesem Fall Debian
+Man sieht: Es ist hier ein voll funktionsfähiges Linux-Betriebssystem. In diesem Fall Debian
 
 Verlassen des Pods mit Ctrl+D, dann ist man zurück auf der Shell des Hosts
 
@@ -543,7 +541,7 @@ spec:
         - containerPort: 9000
 ```
 
-Das Image liegt auf github und nicht im Docker-Hub. Hier geben wir jetzt mal absichtlich nicht die neueste Version von Mealie an, sondern eine ältere Version 3.30, um später ein Update testen zu können.
+Das Image liegt auf GitHub und nicht im Docker-Hub. Hier geben wir jetzt mal absichtlich nicht die neueste Version von Mealie an, sondern eine ältere Version 3.30, um später ein Update testen zu können.
 
 Zusätzlich fügen wir die Eigenschaft „ports“ ein, um den Port 9000 nach außen zu exposen.
 
@@ -585,7 +583,7 @@ Für einen Bruchteil einer Sekunde laufen beide gleichzeitig, während Kubernete
 
 ## Lektion 8 Networking
 ### Grundlegendes
-Jeder Pod ist ja quasi eine kleine VM im Cluster. Per default ist jeder Pod in einem Cluster auch aus anderen Namespaces erreichbar. Das ist sehr fein granular konfigurierbar, so dass man z. B. definieren kann, dass Pods nur andere Pods in demselben Namespace sehen können, oder sogar nur bestimmte Container über ihre jeweiligen Ports.
+Jeder Pod ist ja quasi eine kleine VM im Cluster. Per Default ist jeder Pod in einem Cluster auch aus anderen Namespaces erreichbar. Das ist sehr fein granular konfigurierbar, sodass man z. B. definieren kann, dass Pods nur andere Pods in demselben Namespace sehen können, oder sogar nur bestimmte Container über ihre jeweiligen Ports.
 
 Innerhalb eines Pods sind die Container durch die Ports netzwerktechnisch voneinander getrennt. Kein Pod kann denselben Port haben wie ein anderer. Untereinander sind die Container über "localhost:<port>" innerhalb des Pods erreichbar.
 
@@ -611,7 +609,7 @@ Ein Service bildet nach außen den "Ansprechpartner" für die Instanzen der Pods
 Es gibt verschiedene Arten von Services. 
 - `ClusterIP` - Standard, erzeugt Cluster-weite IP-Adresse für den Service.
 - `NodePort` - Exponiert einen Port auf jedem Node, auf dem der Service direkt über den Port auf der IP-Adresse des Nodes erreichbar ist.
-- `LoadBalancer` - Für Cloud-Provider. Erzeugt einen Azure LoadBalancer, um Traffic in den Cluster zu routen. Kann aber auch in k3s/Rancher Desktop verwendet werden.
+- `LoadBalancer` - Für Cloud-Provider. Erzeugt einen Azure Load Balancer, um Traffic in den Cluster zu routen. Kann aber auch in k3s/Rancher Desktop verwendet werden.
 
 ### Service erstellen
 Beispiel: Wir haben einen Pod namens "frontend" für einen Apache-Server mit 10 Replicas:
