@@ -52,9 +52,9 @@ MEM:     32%
 
 - ":q", wie in vi, um k9s zu verlassen
 
-### Command Completion (siehe auch https://kubernetes.io/docs/reference/kubectl/quick-reference/)
+### Command Completion aktivieren (siehe auch https://kubernetes.io/docs/reference/kubectl/quick-reference/)
 
-- Damit man die Kommandos für kubectl man mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab → "kubectl run"), muss man `.bashrc` bearbeiten und folgende Zeilen einfügen.
+- Damit man die Kommandos für `kubectl` mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab → "kubectl run"), muss man `.bashrc` bearbeiten und folgende Zeilen einfügen.
 
 ```bash
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
@@ -65,7 +65,7 @@ MEM:     32%
      ### kubectl completion
      complete -o default -F __start_kubectl k
 ```
-
+Damit braucht man nur noch einen Teil eines Kommandos einzutippen und kann den Rest mit der Tab-Taste vervollständigen.
 ## Lektion 2 Was ist Kubernetes und wofür braucht man das?
 
 - Im Grunde ist Kubernetes eine Sammlung von VMs, die geordnet miteinander kommunizieren können, um die Arbeitslast aufzuteilen.
