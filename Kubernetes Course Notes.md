@@ -875,7 +875,7 @@ mealie   LoadBalancer   10.43.238.128   192.168.64.6   9000:30101/TCP   2m15s
 Ab sofort ist unsere Mealie-Anwendung auch im Netzwerk über "192.168.64.6:9000" erreichbar. Ohne laufenden Prozess für das Port-Forwarding.  
 
 ## Lektion 9 Ingresses
-Ein Ingress exponiert http(s)-Routen von außerhalb des Clusters an Services innerhalb des Clusters. Damit kann man qualifizierte Domainnamen auf eine IP-Adresse im Cluster mappen.
+Ein Ingress ist ein "Eingang" in den Cluster. Er exponiert http(s)-Routen von außerhalb des Clusters an Services innerhalb des Clusters. Damit kann man qualifizierte Domainnamen auf eine IP-Adresse im Cluster mappen.
 
 Das Thema ist sehr komplex und nicht Bestandteil des "Fundamentals"-Kurses. Nur so viel:
 > Die wichtigste Funktion ist also, das **Routing von URLs** auf die Services/Pods.
@@ -924,3 +924,258 @@ kube-system   metrics-server   ClusterIP      10.43.207.129   <none>         443
 kube-system   traefik          LoadBalancer   10.43.93.235    192.168.64.6   80:30703/TCP,443:31449/TCP   68d   app.kubernetes.io/instance=traefik-kube-system,app.kubernetes.io/name=traefik
 mealie        mealie           LoadBalancer   10.43.210.38    192.168.64.6   9000:30971/TCP               37m   app=mealie
 ```
+
+## Lektion 10 Storage
+### 10.1 Epheremal Storage
+Was in einem Pod von einem Container im Dateisystem gespeichert wird, ist nur solange vorhanden, wie der Pod lebt. Wird er gestoppt oder gelöscht, sind die Daten verloren.
+
+Gespeichert werden Dateien in Volumes, die **für einen Pod** gemountet werden. Beispiel `nginx-storage.yaml`:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+  name: nginx-storage
+spec:
+  containers:
+    - image: nginx
+      name: nginx
+      volumeMounts:
+        - mountPath: /scratch
+          name: scratch-volume
+  volumes:
+    - name: scratch-volume
+      emptyDir:
+        sizeLimit: 500Mi
+```
+In diesem Beispiel haben wir das Volume namens "scratch-volume", welches im Container "nginx" unter dem Pfad `/scratch` eingehängt ist. Beachte: Die Volumes werden auf Pod-Level, parallel zu den Containern, deklariert.
+
+Kubernetes erzeugt beim Start des Pods ein `emptyDir`-Volume, wenn der Pod einem Node zugeordnet wird. Alle Container in dem Pod können dort dieselben Dateien lesen und schreiben. Der Mount-Pfad kann sich allerdings je Container unterscheiden. Ein Anwendungsfall dafür wäre, dass die Container über dieses Volume Dateien austauschen/teilen können.
+
+Wird der Pod vom Knoten entfernt, werden auch die Daten in dem Volumen permanent gelöscht.
+
+> Wenn ein Container crasht, entfernt das nicht den Pod von dem Node. Die Daten sind in dem Volume sicher, solange der Pod läuft.
+
+Starten wir nun den Pod aus dem obigen Beispiel, können wir darin in der Shell dann das Verzeichnis `/scratch` sehen:
+
+```bash
+Saschas-MacBook-Pro:deployments sascha$ k exec -it nginx-storage -- bash
+root@nginx-storage:/# ls -lh
+total 68K
+lrwxrwxrwx   1 root root    7 Nov  8 20:20 bin -> usr/bin
+drwxr-xr-x   2 root root 4.0K Nov  8 20:20 boot
+drwxr-xr-x   5 root root  340 Dec 10 14:23 dev
+drwxr-xr-x   1 root root 4.0K Dec  9 21:23 docker-entrypoint.d
+-rwxr-xr-x   1 root root 1.6K Dec  9 21:22 docker-entrypoint.sh
+drwxr-xr-x   1 root root 4.0K Dec 10 14:23 etc
+drwxr-xr-x   2 root root 4.0K Nov  8 20:20 home
+lrwxrwxrwx   1 root root    7 Nov  8 20:20 lib -> usr/lib
+drwxr-xr-x   2 root root 4.0K Nov 23 00:00 media
+drwxr-xr-x   2 root root 4.0K Nov 23 00:00 mnt
+drwxr-xr-x   2 root root 4.0K Nov 23 00:00 opt
+dr-xr-xr-x 211 root root    0 Dec 10 14:23 proc
+drwx------   2 root root 4.0K Nov 23 00:00 root
+drwxr-xr-x   1 root root 4.0K Dec 10 14:23 run
+lrwxrwxrwx   1 root root    8 Nov  8 20:20 sbin -> usr/sbin
+drwxrwxrwx   2 root root 4.0K Dec 10 14:23 scratch
+drwxr-xr-x   2 root root 4.0K Nov 23 00:00 srv
+dr-xr-xr-x  12 root root    0 Dec 10 14:23 sys
+drwxrwxrwt   2 root root 4.0K Nov 23 00:00 tmp
+drwxr-xr-x   1 root root 4.0K Nov 23 00:00 usr
+drwxr-xr-x   1 root root 4.0K Nov 23 00:00 var
+root@nginx-storage:/#
+```
+Das ist jetzt erst mal ein wenig nutzlos, wenn wir nur einen Container haben. Fügen wir also noch einen zweiten Container "busybox" hinzu:
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+  name: nginx-storage
+spec:
+  containers:
+    - image: nginx
+      name: nginx
+      volumeMounts:
+        - mountPath: /scratch
+          name: scratch-volume
+    - image: busybox
+      name: busybox
+      command: ["/bin/sh", "-c"]
+      args: ["sleep 1000"]
+      volumeMounts:
+        - mountPath: /scratch
+          name: scratch-volume
+  volumes:
+    - name: scratch-volume
+      emptyDir:
+        sizeLimit: 500Mi
+```
+Der Container "busybox" schläft nur für 1000 Sekunden, damit Kubernetes ihn mangels Prozess nicht automatisch wieder beendet.
+
+Wenn wir den Pod jetzt starten, können wir uns in die beiden Container einloggen.
+
+```bash
+Saschas-MacBook-Pro:deployments sascha$ k exec -it nginx-storage --container nginx -- bash
+root@nginx-storage:/# cd scratch/
+root@nginx-storage:/scratch# echo 'hello from nginx' > hello.txt
+```
+In einem zweiten Fenster öffnen wir eine Shell in den busybox-Container:
+```bash
+Saschas-MacBook-Pro:mealie sascha$ k exec -it nginx-storage -c busybox -- sh
+/ # cd scratch/
+/scratch # ls -l
+total 4
+-rw-rw-rw-    1 root     root            17 Dec 10 14:53 hello.txt
+/scratch # echo 'hello from busybox' >> hello.txt 
+/scratch # 
+```
+Wir können hier nicht nur die zuvor angelegte Datei sehen, sondern auch in diese schreiben.
+
+Zurück in der anderen Sesssion:
+```bash
+root@nginx-storage:/scratch# cat hello.txt 
+hello from nginx
+hello from busybox
+root@nginx-storage:/scratch# 
+```
+Die beiden Container haben also Lese-/Schreibzugriff auf dasselbe Volume und dieselben Dateien.
+
+Wenn wir den Pod mit `kubectl delete pod nginx-storage` löschen, ist auch der Inhalt von `/scratch` weg.
+
+Wenn wir dauerhaft Daten speichern wollen, brauchen wir -> Persistent Storage.
+
+### 10.2 Persistent Storage
+Persistente Volumes werden im Cluster vorgehalten. Sie sind genauso Ressourcen wie Nodes und werden ebenso durch YAML 
+beschrieben.
+
+Ein Volume kann entweder vorab wie eine _Festplatte für alle Nodes_ im Cluster definiert werden, oder _on the fly_ bei
+Bedarf.
+
+Wenn ein Pod persistenten Speicher braucht, dann gibt er einen "Persistent Storage Claim" aus, um ein Stück von einem 
+Volume zu beanspruchen. Handelt es sich um ein existierendes Volume, bekommt der Pod die geforderte Größe davon ab. 
+Existiert das Volume noch nicht, legt Kubernetes dies für den Pod an.
+
+Ein fixes Volume würde man in einer Minimalkonfiguration laut Doku so anlegen:
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mealie-pv
+spec:
+  storageClassName: ""
+  claimRef:
+    name: mealie-pvc
+    namespace: mealie
+```
+Für unseren Mealie-Pod machen wir das aber etwas anders, denn es ist eher gängige Praxis, die Volumes je Deployment/Pod 
+dynamisch zu erzeugen. Darum erzeugen wir einen PersistentVolume**Claim**:
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mealie-data
+  namespace: mealie
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Mi
+```
+Hier fällt auf, dass wir keinen `storageClassName` angeben, Kubernetes nimmt dann den Default "local-path". 
+Stattdessen haben wir [accessModes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) und 
+`resources`. Darin geben wir an, dass wir 500MiB an "Plattenplatz" beanspruchen wollen.
+
+```bash
+Saschas-MacBook-Pro:mealie sascha$ k apply -f storage.yaml 
+persistentvolumeclaim/mealie-data created
+Saschas-MacBook-Pro:mealie sascha$ k get persistentvolumeclaims 
+NAME          STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mealie-data   Pending                                      local-path     <unset>                 36s
+Saschas-MacBook-Pro:mealie sascha$ k get persistentvolume
+No resources found
+```
+Es gibt also bis jetzt nur einen Pending Claim und noch kein wirkliches Volume. Also müssen wir den Claim noch im Pod 
+verdrahten.
+
+Dafür erweitern wir die `deployment.yaml` um die Angaben für den Claim und mounten das Volume in den Container (vgl. [offizielle Doku](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/#create-a-pod)):
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: mealie
+  name: mealie
+  namespace: mealie
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mealie
+  template:
+    metadata:
+      labels:
+        app: mealie
+    spec:
+      containers:
+      - image: ghcr.io/mealie-recipes/mealie:v3.32.0
+        name: mealie
+        ports: 
+        - containerPort: 9000
+        volumeMounts:
+          - mountPath: /app/data
+            name: mealie-storage
+      volumes:
+        - name: mealie-storage
+          persistentVolumeClaim:
+            claimName: mealie-data
+```
+Neu ist jetzt unterhalb von `spec` der Zweig `volumes`, in dem der oben generierte _PersistentVolumeClaim_ referenziert 
+ist. Der Name, den wir dem Volume hier geben, muss dann im Container im Zweig `volumeMounts` wieder angegeben werden. 
+Der Mount Point ist `/app/data`, sodass alles, was **darin** liegt, in dem Persistent Storage erhalten bleibt. Dieser Ordner
+ist der Ort, in dem Mealie seine Logs, Datenbanken, User und alles andere ablegt. 
+
+Das Ganze wenden wir dann an:
+```bash
+Saschas-MacBook-Pro:mealie sascha$ k apply -f deployment.yaml 
+deployment.apps/mealie configured
+
+Saschas-MacBook-Pro:mealie sascha$ k get persistentvolumeclaims 
+NAME          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mealie-data   Bound    pvc-2d8fe208-2486-45a3-9f55-5ff4acaf66f4   500Mi      RWO            local-path     <unset>                 11m
+
+Saschas-MacBook-Pro:mealie sascha$ k get persistentvolumes
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-2d8fe208-2486-45a3-9f55-5ff4acaf66f4   500Mi      RWO            Delete           Bound    mealie/mealie-data   local-path     <unset>                          3m27s
+```
+Und siehe da: Jetzt ist nicht nur der Claim gebunden, sondern auch das Volume selbst angelegt! Der Name mit der UUID drin
+ist übrigens ein guter Hinweis darauf, dass das ein dynamisch erzeugtes Volume ist und keines, das manuell angelegt wurde.
+
+Das Persistent Volume übersteht dann auch ein `kubectl delete deployment.apps mealie` und ein `kubectl apply -f deployment.yaml`.
+Nach so einem Neustart sind dann die Dateien immer noch da.
+
+#### Und wo liegt der Storage jetzt?
+Das hängt davon ab, ob der Cluster in der Cloud oder _on-premise_ läuft. In Rancher Desktop können wir uns das z. B. so 
+anschauen:
+```bash
+Saschas-MacBook-Pro:mealie sascha$ k get storageclasses.storage.k8s.io 
+NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  69d
+
+Saschas-MacBook-Pro:mealie sascha$ k describe storageclasses.storage.k8s.io local-path 
+Name:                  local-path
+IsDefaultClass:        Yes
+Annotations:           defaultVolumeType=local,objectset.rio.cattle.io/applied=H4sIAAAAAAAA/4yRz47UMAyHXwX53JYpnamqSBxg0V4QEhJoObuJOzVN4ypxi0areXeUMqDhwJ9j8ov9xZ+fARd+ophYAhhIKhHPVE1dqlhebjUUMHFwYODTj+jBY0pQwEyKDhXBPAOGIIrKElI+Ohpw9fokfp3p82UhMODFoocCpP9KVhNpFVkqi6qeMokz4i+5fAsUy/M2gYGpSXfJVhcv3nNwr984J+GfLQLOv/5T3sb9r6K0oM2V09pTmS5JaYbipzCbrVQ5ioGUdnmcypuJco/BgMaV4FqAx5787upP3BHTCAbqrhmak21Pw9Db5tAe20MzHJuhPnUH19m2w1cOe3fMTX+bbEEd8+USZeO8XIpgIGKwI8UMuHtWQMwD8PxRPNsLGHhHnjRr2fYdvuXgOJw/iMuAL8j6KPGRY9IHCWmdKcL1ewAAAP//KQ1Ko0kCAAA,objectset.rio.cattle.io/id=,objectset.rio.cattle.io/owner-gvk=k3s.cattle.io/v1, Kind=Addon,objectset.rio.cattle.io/owner-name=local-storage,objectset.rio.cattle.io/owner-namespace=kube-system,storageclass.kubernetes.io/is-default-class=true
+Provisioner:           rancher.io/local-path
+Parameters:            <none>
+AllowVolumeExpansion:  <unset>
+MountOptions:          <none>
+ReclaimPolicy:         Delete
+VolumeBindingMode:     WaitForFirstConsumer
+Events:                <none>
+```
+
+Unterschieden werden die tatsächlichen Speicherorte mit den sogenannten [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage-classes/), 
+die definieren, welcher Dienst (Hypervisor, Azure, etc.) für die Datenhaltung verwendet wird.
