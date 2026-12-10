@@ -20,5 +20,4 @@ spec:
         name: mealie
         ports: 
         - containerPort: 9000
-          hostPort: 9000
 
