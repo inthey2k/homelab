@@ -1728,7 +1728,8 @@ Saschas-MacBook-Pro:helm sascha$
 Während das Upgrade läuft, beobachten wir das parallel dazu in k9s.
 
 Der erste Pod läuft schon, der zweite ist noch nicht da. Während der aktualisiert und gestartet wird, gibt es 
-eine Instanz im Status "Terminating", eine in "CrashLoopBackOff" und eine in "ContainerCreating".
+eine Instanz im Status "CrashLoopBackOff" und eine in "ContainerCreating". Die Instanz im Status "Terminating" 
+ist die "kaputte", die durch den neuen Pod ersetzt wurde und noch dabei ist zu stoppen.
 
 ![Neustart nach Upgrade](images/k9s-Helm-restart-1.png "Neustart nach Upgrade")
 
