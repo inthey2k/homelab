@@ -1,6 +1,63 @@
 # Kubernetes Course Notes
+Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kubernetes mit Rancher Desktop.
 
-## Lektion 1 Installation von Rancher Desktop, kubectl und k9s
+**INHALT**
+<!-- TOC -->
+* [Kubernetes Course Notes](#kubernetes-course-notes)
+* [Teil 1 Installationen und kubectl](#teil-1-installationen-und-kubectl)
+  * [Installation von Rancher Desktop, kubectl und k9s](#installation-von-rancher-desktop-kubectl-und-k9s)
+    * [Command Completion aktivieren (siehe auch Quick Reference)](#command-completion-aktivieren-siehe-auch-quick-reference)
+  * [Lektion 1 Was ist Kubernetes und wofür braucht man das?](#lektion-1-was-ist-kubernetes-und-wofür-braucht-man-das)
+  * [Lektion 2 Erste Pods starten](#lektion-2-erste-pods-starten)
+  * [Lektion 3 Pod aus YAML-Datei anlegen.](#lektion-3-pod-aus-yaml-datei-anlegen)
+  * [Lektion 4 Interaktionen mit einem Pod](#lektion-4-interaktionen-mit-einem-pod)
+  * [Lektion 5 Deployments](#lektion-5-deployments)
+  * [Lektion 6 Namespaces](#lektion-6-namespaces)
+  * [Lektion 7 Networking](#lektion-7-networking)
+    * [Grundlegendes](#grundlegendes)
+    * [Services](#services)
+      * [Warum das ganze?](#warum-das-ganze)
+    * [Was ist ein Service?](#was-ist-ein-service)
+    * [Service erstellen](#service-erstellen)
+    * [Service löschen](#service-löschen)
+    * [NodePort-Service](#nodeport-service)
+    * [LoadBalancer-Service](#loadbalancer-service)
+    * [Mealie-Anwendung von außen erreichbar machen](#mealie-anwendung-von-außen-erreichbar-machen)
+  * [Lektion 8 Ingresses](#lektion-8-ingresses)
+  * [Lektion 9 Storage](#lektion-9-storage)
+    * [9.1 Ephemeral Storage](#91-epheremal-storage)
+    * [9.2 Persistent Storage](#92-persistent-storage)
+      * [Und wo liegt der Storage jetzt?](#und-wo-liegt-der-storage-jetzt)
+* [Teil 2 - k9s](#teil-2---k9s)
+  * [Übersicht](#übersicht)
+  * [Wichtige Tasten-Kommandos zur Bedienung](#wichtige-tasten-kommandos-zur-bedienung)
+    * [Doppelpunkt für k9s-Kommandos](#doppelpunkt-für-k9s-kommandos)
+    * [Hilfe](#hilfe)
+  * [Pods](#pods)
+    * [Shift+A Sortieren nach Alter](#shifta-sortieren-nach-alter)
+    * [Shift+S Sortieren nach Status](#shifts-sortieren-nach-status)
+    * [L zum Anzeigen der Logs](#l-zum-anzeigen-der-logs)
+    * [Y zum Anzeigen des yaml-Files](#y-zum-anzeigen-des-yaml-files)
+    * [S zum Öffnen einer Shell im Pod](#s-zum-öffnen-einer-shell-im-pod)
+    * [Ctrl+K zum Neustarten](#ctrlk-zum-neustarten)
+    * [Ctrl+D zum Löschen](#ctrld-zum-löschen)
+    * [Shift+F für Port-Forwarding](#shiftf-für-port-forwarding)
+  * [Deployments](#deployments)
+    * [Deployment skalieren mit S](#deployment-skalieren-mit-s)
+  * [Services](#services-)
+    * [Bearbeiten mit E](#bearbeiten-mit-e)
+* [Teil 3 Helm](#teil-3-helm)
+  * [Installation von Helm](#installation-von-helm)
+  * [Packages mit Helm installieren](#packages-mit-helm-installieren)
+    * [Repo hinzufügen](#repo-hinzufügen)
+    * [Package installieren](#package-installieren)
+  * [Was wurde mit der Installation im Cluster angelegt](#was-wurde-mit-der-installation-im-cluster-angelegt)
+  * [Customizing einer Helm-Installation](#customizing-einer-helm-installation)
+* [Teil 4 Monitoring](#teil-4-monitoring)
+<!-- TOC -->
+
+# Teil 1 Installationen und kubectl
+## Installation von Rancher Desktop, kubectl und k9s
 
 ```console
 Saschas-MacBook-Pro:homelab sascha$ brew install rancher-desktop kubectl k9s
@@ -52,7 +109,7 @@ MEM:     32%
 
 - ":q", wie in vi, um k9s zu verlassen
 
-### Command Completion aktivieren (siehe auch https://kubernetes.io/docs/reference/kubectl/quick-reference/)
+### Command Completion aktivieren (siehe auch [Quick Reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/))
 
 - Damit man die Kommandos für `kubectl` mit der Tab-Taste vervollständigen kann (z. B. "kubectl r" + Tab → "kubectl run"), muss man `.bashrc` bearbeiten und folgende Zeilen einfügen.
 
@@ -66,7 +123,7 @@ MEM:     32%
      complete -o default -F __start_kubectl k
 ```
 Damit braucht man nur noch einen Teil eines Kommandos einzutippen und kann den Rest mit der Tab-Taste vervollständigen.
-## Lektion 2 Was ist Kubernetes und wofür braucht man das?
+## Lektion 1 Was ist Kubernetes und wofür braucht man das?
 
 - Im Grunde ist Kubernetes eine Sammlung von VMs, die geordnet miteinander kommunizieren können, um die Arbeitslast aufzuteilen.
 
@@ -80,7 +137,7 @@ Damit braucht man nur noch einen Teil eines Kommandos einzutippen und kann den R
 
 - Man kann auch regel- oder zeitplangesteuert automatisch neue Nodes hinzufügen oder sie entfernen, je nach Last auf dem System
 
-## Lektion 3 Erste Pods starten
+## Lektion 2 Erste Pods starten
 
 - Ein Pod ist eine Sammlung bzw. Gruppierung von Containern und enthält Netzwerk- und Storage-Info, die sich die Container teilen.
 
@@ -108,7 +165,7 @@ Kubernetes sorgt dafür, dass das Ding läuft. Wenn ich den Pod im Rancher Deskt
 
 - `kubectl describe pod apache2`  Zeigt die Infos über den laufenden Pod dieses Namens
 
-## Lektion 4 Pod aus YAML-Datei anlegen.
+## Lektion 3 Pod aus YAML-Datei anlegen.
 
 Um das Grundgerüst für eine solche YAML-Datei zu bekommen, lassen wir Kubernetes ein Beispiel erzeugen.
 
@@ -175,7 +232,7 @@ Um aus der YAML-Datei einen Pod zu erzeugen, gibt es zwei Möglichkeiten: create
 
 - `kubectl describe pod nginx-from-yaml`  Zeigt dann die Infos über den laufenden Pod
 
-## Lektion 5 Interaktionen mit einem Pod
+## Lektion 4 Interaktionen mit einem Pod
 
 Erweiterte Auflistung der aktuellen Pods in dem Namespace:
 
@@ -277,7 +334,7 @@ root@apache:/usr/local/apache2#
 
 Ctrl+D zum Beenden
 
-## Lektion 6 Deployments
+## Lektion 5 Deployments
 
 Ein Deployment gibt an, wie mit mehreren Pods zu verfahren ist. Man erzeugt es mit dem Kommando "`kubectl create deployment`"
 
@@ -468,7 +525,7 @@ nginx-from-docs           1/1     Running             0          93m
 
 Nach einer Weile sind dann wieder alle im Status "Running", wenn das Update auf das neue Image fertig ist.
 
-## Lektion 7 Namespaces
+## Lektion 6 Namespaces
 
 Namespaces sind eine logische Gruppierung von Ressourcen in einem Kubernetes Cluster. Mit ihnen kann man auch Zugriffe zwischen Ressourcen trennen, die in verschiedenen Namespaces laufen. Z. B. für verschiedene User oder Teams. Kubernetes selbst empfiehlt, Namespaces erst bei Clustern mit sehr vielen Usern zu verwenden. Bei nur wenigen Dutzend soll man das vermeiden.
 
@@ -555,7 +612,7 @@ Forwarding from [::1]:9000 -> 9000
 
 Das Terminal bleibt an der Stelle offen, weil das Port-Forwarding ein aktiver Vordergrundprozess ist. Wir können derweil im Browser http://localhost:9000 aufrufen, um die Anwendung zu sehen.
 
-![Mealie im Browser](mealie-screenshot.png)
+![Mealie im Browser](../mealie-screenshot.png)
 
 Mit jedem Klick sieht man dann auf der Konsole:
 
@@ -581,7 +638,7 @@ mealie-bcfd4df44-x265p    0/1     ContainerCreating   0          14s
 
 Für einen Bruchteil einer Sekunde laufen beide gleichzeitig, während Kubernetes prüft, ob der neue Container korrekt läuft.
 
-## Lektion 8 Networking
+## Lektion 7 Networking
 ### Grundlegendes
 Jeder Pod ist ja quasi eine kleine VM im Cluster. Per Default ist jeder Pod in einem Cluster auch aus anderen Namespaces erreichbar. Das ist sehr fein granular konfigurierbar, sodass man z. B. definieren kann, dass Pods nur andere Pods in demselben Namespace sehen können, oder sogar nur bestimmte Container über ihre jeweiligen Ports.
 
@@ -874,7 +931,7 @@ mealie   LoadBalancer   10.43.238.128   192.168.64.6   9000:30101/TCP   2m15s
 ```
 Ab sofort ist unsere Mealie-Anwendung auch im Netzwerk über "192.168.64.6:9000" erreichbar. Ohne laufenden Prozess für das Port-Forwarding.  
 
-## Lektion 9 Ingresses
+## Lektion 8 Ingresses
 Ein Ingress ist ein "Eingang" in den Cluster. Er exponiert http(s)-Routen von außerhalb des Clusters an Services innerhalb des Clusters. Damit kann man qualifizierte Domainnamen auf eine IP-Adresse im Cluster mappen.
 
 Das Thema ist sehr komplex und nicht Bestandteil des "Fundamentals"-Kurses. Nur so viel:
@@ -925,8 +982,8 @@ kube-system   traefik          LoadBalancer   10.43.93.235    192.168.64.6   80:
 mealie        mealie           LoadBalancer   10.43.210.38    192.168.64.6   9000:30971/TCP               37m   app=mealie
 ```
 
-## Lektion 10 Storage
-### 10.1 Epheremal Storage
+## Lektion 9 Storage
+### 9.1 Ephemeral Storage
 Was in einem Pod von einem Container im Dateisystem gespeichert wird, ist nur solange vorhanden, wie der Pod lebt. Wird er gestoppt oder gelöscht, sind die Daten verloren.
 
 Gespeichert werden Dateien in Volumes, die **für einen Pod** gemountet werden. Beispiel `nginx-storage.yaml`:
@@ -1044,9 +1101,9 @@ Die beiden Container haben also Lese-/Schreibzugriff auf dasselbe Volume und die
 
 Wenn wir den Pod mit `kubectl delete pod nginx-storage` löschen, ist auch der Inhalt von `/scratch` weg.
 
-Wenn wir dauerhaft Daten speichern wollen, brauchen wir -> Persistent Storage.
+Wenn wir dauerhaft Daten speichern wollen, brauchen wir → Persistent Storage.
 
-### 10.2 Persistent Storage
+### 9.2 Persistent Storage
 Persistente Volumes werden im Cluster vorgehalten. Sie sind genauso Ressourcen wie Nodes und werden ebenso durch YAML 
 beschrieben.
 
@@ -1086,7 +1143,7 @@ spec:
 ```
 Hier fällt auf, dass wir keinen `storageClassName` angeben, Kubernetes nimmt dann den Default "local-path". 
 Stattdessen haben wir [accessModes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) und 
-`resources`. Darin geben wir an, dass wir 500MiB an "Plattenplatz" beanspruchen wollen.
+`resources`. Darin geben wir an, dass wir 500 MiB an "Plattenplatz" beanspruchen wollen.
 
 ```bash
 Saschas-MacBook-Pro:mealie sascha$ k apply -f storage.yaml 
@@ -1179,3 +1236,498 @@ Events:                <none>
 
 Unterschieden werden die tatsächlichen Speicherorte mit den sogenannten [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage-classes/), 
 die definieren, welcher Dienst (Hypervisor, Azure, etc.) für die Datenhaltung verwendet wird.
+
+# Teil 2 - k9s
+Bisher haben wir ausschließlich mit `kubectl` gearbeitet und noch nicht mit k9s. Das schauen wir uns in diesem Teil jetzt an.
+## Übersicht
+Wenn man `k9s` startet, sieht man zunächst diese Übersichtstabelle:
+
+![Die Übersichtstabelle nach Start von k9s](./k9s-Overview.png "Übersichtstabelle des default-Namespaces")
+
+Sie zeigt die Ressourcen im aktuellen Namespace. In der zweiten Spalte im Header sieht man eine Auswahl der existierenden 
+Namespaces mit einer Zuordnung zu Ziffern, über die man die Liste danach filtern kann. Im Screenshot ist der `default`-
+Namespace ausgewählt. Drückt man die '0' für 'all', sieht man auch die Ressourcen im `mealie`- und `kube-system`-Namespace:
+
+![Aktualisierte Tabelle nach Drücken von 0, um alle Ressourcen anzuzeigen](./k9s-Overview-all.png "Übersichtstabelle mit allen Namespaces")
+Jetzt wird auch unsere laufende Mealie-Anwendung mit aufgelistet.
+
+Oben links im Fenster sehen wir den aktuellen Kontext, Cluster und User sowie ein paar kleine Metriken zum Zustand des 
+Clusters, wie CPU- und Speicherverbrauch.
+
+## Wichtige Tasten-Kommandos zur Bedienung
+Die im Header-Bereich verfügbaren Kommandos variieren je nach Auswahl der angezeigten Ressource.
+
+> Anmerkung: k9s lässt sich übrigens mit den bekannten vi-Keybindings bedienen. Man kann also mit h, j, k und l in den 
+> Zeilen und Spalten navigieren.
+
+### Doppelpunkt für k9s-Kommandos
+Wie gesagt, kann man k9s ähnlich wie vi bedienen. Die Eingabe von `:` öffnet analog zur Suche ein
+Eingabefeld zwischen Header und Tabelle. Dort kann man unter anderem eingeben, welche Ressource man in der Tabelle sehen
+möchte. Verfügbar sind alle Ressourcen, die auch mit `kubectl` ansprechbar sind. Gebe ich dort bspw. 'deployment' ein, 
+zeigt mir k9s statt der Pods die aktuellen Deployments.
+> INFO: Man kann in dieser Eingabezeile übrigens vorgeschlagene Kommandos mit der Tab-Taste vervollständigen.
+### Hilfe
+Wenn man nicht weiter weiß, kann man jederzeit `?` eingeben, und eine Liste von Kommandos anzeigen lassen, die im 
+gewählten Kontext verfügbar sind.
+![Liste der Kommandos für Pods](k9s-Commands-help.png)
+
+## Pods
+Direkt nach dem Start von k9s öffnet sich standardmäßig die Liste der Pods. 
+### Shift+A Sortieren nach Alter
+Mit `Shift+A` kann man die Liste auf- und absteigend nach Alter des Pods (letzte Spalte) sortieren. Das kann in einem
+großen Cluster mit vielen Pods hilfreich sein, bevor man ein Deployment startet.
+### Shift+S Sortieren nach Status
+Zum Sortieren nach dem Status drückt man `Shift+S`. Damit kann man sehr schnell sehen, ob Pods noch am Starten sind, ob
+sie abgeschlossen oder in einem Fehlerstatus sind etc.
+### L zum Anzeigen der Logs
+Eine der am häufigsten genutzten Funktionen ist, sich die Logs eines laufenden Pods anzusehen. Markiert man einen Pod und
+drückt dann `l`, zeigt k9s das Log dieses Pods an. Im Header des Fensters sehen wir zudem den Hinweis auf das Kommando
+`s`, das das automatische Scrollen ein- und ausschaltet, womit wir das Log live beobachten können.
+
+![Log-View des mealie-Pods](./k9s-Log-View-mealie.png "Log-View des mealie-Pods")
+
+Hier kann man jetzt genau wie in vi mit Eingabe von `/` eine Suche öffnen (ein Eingabefeld zwischen Header und Tabelle öffnet sich) und z. B. nach "user" suchen. 
+![Log-View mit Suche](./k9s-Log-View-search.png "Log-View mit Suche")
+Die Suche funktioniert übrigens auch in der Übersichtstabelle der Pods.
+
+### Y zum Anzeigen des yaml-Files
+Wenn man in der Übersichtstabelle einen Eintrag markiert und dann `y` drückt, zeigt k9s den yaml-Descriptor für die 
+ausgewählte Ressource an.
+
+### S zum Öffnen einer Shell im Pod
+Man kann von der Übersichtstabelle aus direkt in die Shell des Containers des gewählten Pods gehen, indem man den Pod auswählt und 
+dann `s` drückt. Das ist das gleiche wie z. B. mit `kubectl exec -it mealie-767874775d-r4b8p -- /bin/bash`. Dort können
+wir uns beispielsweise ansehen, auf welcher Linux-Version dieser Container/Pod läuft.
+```bash
+<<K9s-Shell>> Pod: mealie/mealie-767874775d-r4b8p | Container: mealie 
+root@mealie-767874775d-r4b8p:/# cat /etc/os-release 
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+root@mealie-767874775d-r4b8p:/#
+```
+Hat ein Pod mehrere Container, so fordert k9s nach Drücken von `s` zur Auswahl des gewünschten Containers auf. Um von 
+der Shell zurück zur Übersicht zu kommen, drückt man wie gewohnt `Ctrl+D` zum Beenden der Session.
+
+### Ctrl+K zum Neustarten
+Mit der Tastenkombination `Ctrl+K` kann man einen ausgewählten Pod neu starten, falls das notwendig sein sollte.
+
+### Ctrl+D zum Löschen
+ACHTUNG: Wenn man nicht aufpasst und eigentlich nur `d` drücken will, um die Beschreibung eines Pods anzuzeigen, und 
+stattdessen `Ctrl+D` drückt, wird der Pod gelöscht. Das gleiche gilt dafür, wenn man eine Shell mit `Ctrl+D` verlassen hat
+und wieder zurück in der Übersicht ist. Drückt man die Tasten dann erneut, weil es vielleicht nicht schnell genug ging... 
+
+Zum Glück fragt k9s vorher noch einmal zurück, ob man die Ressource wirklich löschen will.
+![Delete Pod?](k9s-Overview-delete-pod.png "Pod löschen")
+
+### Shift+F für Port-Forwarding
+Sehr nett ist die Möglichkeit, das Port-Forwarding direkt aus der Übersicht zu bearbeiten. Pod auswählen und `Shift+F` 
+drücken:
+![Port Forwarding konfigurieren](k9s-Overview-port-forward.png "Port Forwarding konfigurieren")
+
+## Deployments
+Gibt man in der Kommandozeile (remember? `:` zum Öffnen des Eingabefelds) "deployment" ein, zeigt k9s diese in der Liste 
+an.
+![Übersicht über die Deployments](k9s-Overview-deployments.png "Übersicht der Deployments")
+
+### Deployment skalieren mit S
+In der Deployment-Übersicht kann man mit der Taste `s` die Anzahl der Replicas innerhalb des Deployments einstellen. 
+Der eingegebene Wert wird sofort angewendet. Sehr cool.
+![Skalieren eines Deployments](k9s-Overview-deployments-scale.png "Skalieren eines Deployments")
+
+## Services 
+Selbstverständlich sind auch die Services hier bearbeitbar. Das ist extrem nützlich, um zu sehen, welche IP-Adressen im 
+Cluster in Verwendung sind. Wir öffnen also mit `:` das Eingabefeld und geben ein 'services', oder auch die Abkürzung 
+'svc'.
+
+![Liste der Services](k9s-Overview-services.png "Liste der Services")
+
+### Bearbeiten mit E
+Wenn ein Eintrag markiert ist, kann man durch Drücken der Taste `e` die YAML-Ansicht zum Bearbeiten öffnen.
+
+# Teil 3 Helm
+Helm ist der Package Manager für Kubernetes. 
+## Installation von Helm
+Zuerst müssen wir Helm installieren, falls es nicht vorhanden ist. Also zuerst testen mit `helm version`. Gibt das
+eine Versionsnummer zurück, ist es mit Rancher Desktop schon mitgeliefert worden. Ansonsten installieren wir es
+jetzt manuell. Auf macOS machen wir das ganz simpel mit `brew install helm`. Danach kann man direkt damit auf den 
+laufenden Cluster zugreifen.
+
+## Packages mit Helm installieren
+Wie Linux-Package-Manager verwendet auch Helm **Repositories**, die für eine Installation durchsucht werden können. Diese
+Repos muss Helm sich zuerst einmal merken. Schauen wir mal, welche Repos es bisher kennt.
+```bash
+Saschas-MacBook-Pro:homelab sascha$ helm repo list
+no repositories to show
+```
+Wir haben also bisher noch gar keine Repos, aus denen Helm irgendwelche Packages laden könnte.
+
+### Repo hinzufügen
+Für die App "Homarr" fügen wir ein neues Repo hinzu. 
+
+Homarr ist eine Anwendung, um auf einem Dashboard andere Anwendungen aus seinem Homelab zu verlinken. Da können wir 
+später dann z. B. Mealie einhängen. Legen wir los:
+```bash
+Saschas-MacBook-Pro:homelab sascha$ helm repo add oben01 https://oben01.github.io/charts/
+"oben01" has been added to your repositories
+Saschas-MacBook-Pro:homelab sascha$ helm repo list
+NAME  	URL                             
+oben01	https://oben01.github.io/charts/
+Saschas-MacBook-Pro:homelab sascha$ helm repo update 
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "oben01" chart repository
+Update Complete. ⎈Happy Helming!⎈
+```
+Wie bei `apt update` lädt `helm repo update` erst einmal die neuesten Inhalte des Repos herunter.
+
+### Package installieren
+Jetzt können wir endlich das Package installieren. 
+
+> ACHTUNG: Damit Helm die Anwendung nicht in unseren aktuell aktiven Namespace, sondern **in einen eigenen Namespace** 
+> installiert, müssen wir diesen beim Installationskommando mit `--namespace homarr --create-namespace` angeben.
+```bash
+Saschas-MacBook-Pro:homelab sascha$ helm install homarr oben01/homarr --namespace homarr --create-namespace
+NAME: homarr
+LAST DEPLOYED: Fri Dec 11 13:23:31 2026
+NAMESPACE: mealie
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+1. Get the application URL by running these commands:
+  http://chart-example.local/
+```
+Wenn wir JETZT noch mal in k9s nachgucken, sehen wir auch schon den neuen Pod in unserem Namespace.
+
+Ups! Da sehen wir auch schon den ersten Fehler:
+
+![Error nach Homarr-Installation](./k9s-Overview-homarr-error.png "Homarr Error")
+
+Ein Druck auf `l` zeigt uns das Log, und dort sehen wir einen konkreten Error, dass eine erforderliche Datenbank nicht 
+existiert.
+```console
+Saschas-MacBook-Pro:homelab sascha$ k logs -n homarr homarr-59b54cc5d9-lx7qn 
+Exporting hostname...
+Migrating database...
+yarn run v1.22.19
+$ tsx ./migrate.ts
+/app/migrate/node_modules/better-sqlite3/lib/database.js:65
+		throw new TypeError('Cannot open database because the directory does not exist');
+		      ^
+
+TypeError: Cannot open database because the directory does not exist
+```
+Der Grund ist wohl, dass in dem Image kein persistenter Speicher dafür konfiguriert wurde, in dem die DB hätte angelegt 
+werden können.
+
+Wenn wir in k9s auf dem Service `d` für "describe" drücken und uns das YAML dazu anschauen, sehen wir warum.
+```yaml
+Saschas-MacBook-Pro:homelab sascha$ helm show values oben01/homarr --version 1.4.0
+# -- Default values for homarr
+# -- Declare variables to be passed into your templates.
+
+# -- Number of replicas
+replicaCount: 1
+
+image:
+  # -- Image repository
+  repository: ghcr.io/ajnart/homarr
+  # -- Image pull policy
+  pullPolicy: IfNotPresent
+  # -- Overrides the image tag whose default is the chart appVersion
+  tag: "0.16.0"
+
+env:
+...
+
+# -- Persistent storage configuration
+persistence:
+  - name: homarr-config
+    # -- Enable homarr-config persistent storage
+    enabled: false
+    # -- homarr-config storage class name
+    storageClassName: "local-path"
+    # -- homarr-config access mode
+    accessMode: "ReadWriteOnce"
+    # -- homarr-config storage size
+    size: "50Mi"
+    # -- homarr-config mount path inside the pod
+    mountPath: "/app/data/configs"
+  - name: homarr-database
+    # -- Enable homarr-database persistent storage
+    enabled: false
+    # -- homarr-database storage class name
+    storageClassName: "local-path"
+    # -- homarr-database access mode
+    accessMode: "ReadWriteOnce"
+    # -- homarr-database storage size
+    size: "50Mi"
+    # -- homarr-database mount path inside the pod
+    mountPath: "/app/database"
+  - name: homarr-icons
+    # -- Enable homarr-icons persistent storage
+    enabled: false
+    # -- homarr-icons storage class name
+    storageClassName: "local-path"
+    # -- homarr-icons access mode
+    accessMode: "ReadWriteOnce"
+    # -- homarr-icons storage size
+    size: "50Mi"
+    # -- homarr-icons mount path inside the pod
+    mountPath: "/app/public/icons"
+
+...
+```
+Da steht ein Haufen Zeug drin, aber der spannende Teil ist hier der Abschnitt `persistence`, wo alle drei Elemente nicht 
+enabled sind. Darum pipen wir den Inhalt von `helm show values oben01/homarr --version 1.4.0` in eine Datei und bearbeiten 
+diese, wobei wir aus "enabled: false" ein "enabled: true" machen.
+
+Um sicherzugehen, dass in unserem Cluster eine Storage Class vorhanden ist, verifizieren wir das noch mal mit:
+```bash
+Saschas-MacBook-Pro:homelab sascha$ k get storageclass
+NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  69d
+```
+Wo hätte die auch hin sein sollen? :-) Also gut, aktualisieren wir die existierende Installation mit unserer modifizierten
+Description:
+```bash
+Saschas-MacBook-Pro:homelab sascha$ helm upgrade homarr oben01/homarr -n homarr --version 1.4.0 -f homarr/homarr-values.yaml
+Release "homarr" has been upgraded. Happy Helming!
+NAME: homarr
+LAST DEPLOYED: Fri Dec 11 13:57:27 2026
+NAMESPACE: homarr
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+1. Get the application URL by running these commands:
+  http://chart-example.local/
+```
+Scheint erfolgreich gewesen zu sein. Das heißt, es müssten jetzt drei neue PersistentVolumeClaims existieren. Checken
+wir das mal:
+```bash
+Saschas-MacBook-Pro:homelab sascha$ k get pvc -n homarr
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+homarr-config     Bound    pvc-83b73a90-efe5-48a5-af90-08107e9c4f15   50Mi       RWO            local-path     <unset>                 22s
+homarr-database   Bound    pvc-bc912442-6895-4e95-af69-edb4a288acbb   50Mi       RWO            local-path     <unset>                 22s
+homarr-icons      Bound    pvc-d10dfd3a-943b-4b42-b9ba-0667f15af539   50Mi       RWO            local-path     <unset>                 22s
+```
+Yippie! Und siehe da: Jetzt zeigt auch k9s den Pod als "Running" an. 
+![Homarr läuft endlich](k9s-Overview-homarr-success.png "Homarr läuft endlich")
+Weiter im Text...
+
+## Was wurde mit der Installation im Cluster angelegt
+Das schöne an Helm ist, dass man damit alles, was die Anwendung braucht, in einem Rutsch anlegen kann, statt nur die 
+Container. OK, hier fehlte halt der Storage, aber das haben wir ja schnell repariert. 
+
+Um zu sehen, was genau alles angelegt wurde, lassen wir `kubectl` uns alle Ressourcen in dem Namespace zeigen:
+```console
+Saschas-MacBook-Pro:homelab sascha$ k get all -n homarr 
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/homarr-dbbb9d6f6-4dngf   1/1     Running   0          8m34s
+
+NAME             TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/homarr   ClusterIP   10.43.12.182   <none>        7575/TCP   32m
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/homarr   1/1     1            1           32m
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/homarr-59b54cc5d9   0         0         0       32m
+replicaset.apps/homarr-dbbb9d6f6    1         1         1       8m34s
+```
+Mit dem "helm install" wurden also nicht nur ein Pod, sondern auch ein Deployment und ein Service mit angelegt.
+
+Lektion: Helm Charts sind ein komplettes Paket aller Kubernetes-Ressourcen, um eine Anwendung zu betreiben.
+
+OK, wir sehen oben in der Liste, dass ein Service mit angelegt wurde, und dass der auf Port 7575 lauscht. Checken 
+wir das mal im Browser.
+
+Tadaaa!!
+![Homarr Startseite](Homarr-Startseite.png "Homarr Startseite")
+Hier kann man jetzt fleißig das Dashboard nach Belieben bearbeiten.
+
+## Customizing einer Helm-Installation
+Den tatsächlichen Helm Chart dieser Anwendung finden wir in GitHub auf:
+https://github.com/oben01/charts/tree/main/charts/homarr
+
+Dort können wir uns die `Chart.yaml` ansehen. Die ist relativ übersichtlich:
+```yaml
+apiVersion: v2
+name: homarr
+description: A Helm chart to deploy homarr for Kubernetes
+home: https://oben01.github.io/charts/charts/homarr/
+type: application
+version: 1.4.0
+# renovate datasource=docker depName=ghcr.io/ajnart/homarr
+appVersion: "0.16.0"
+icon: https://raw.githubusercontent.com/oben01/charts/main/charts/homarr/icon.svg
+kubeVersion: ">=1.22.0-0"
+keywords:
+  - homarr
+  - dashboard
+sources:
+  - https://github.com/ajnart/homarr
+annotations:
+  artifacthub.io/signKey: |
+    fingerprint: FA3F63F603B62356663A88F073AE49623786E060
+    url: https://oben01.github.io/charts/pgp_keys.asc
+  artifacthub.io/changes: |-
+    - kind: changed
+      description: Update ghcr.io/ajnart/homarr docker tag to v0.16.0
+  artifacthub.io/links: |-
+    - name: App Source
+      url: https://github.com/ajnart/homarr
+    - name: Chart Source
+      url: https://github.com/oben01/charts/tree/main/charts/homarr
+```
+Wichtiger sind aber `values.yaml` und der Ordner `templates`.
+
+Die Values haben wir oben schon gesehen, als wir unser Problem mit dem Persistent Storage hatten.
+
+Wenn man bei einer "Custom Installation" bestimmte Werte aus der `values.yaml` ändern möchte, kann man diese in
+einer eigenen Datei überschreiben und im Aufruf der Installation mitgeben. 
+
+Beispiel:
+```bash
+Saschas-MacBook-Pro:homelab sascha$ mkdir helm
+Saschas-MacBook-Pro:homelab sascha$ cd helm && vi values.yaml
+Saschas-MacBook-Pro:helm sascha$ cat values.yaml 
+replicaCount: 2
+```
+Unsere eigene `values.yaml` setzt allein die Anzahl der Replicas auf 2 (statt 1 wie im Original).
+
+Gucken wir zuerst noch einmal, was es schon alles gibt:
+```bash
+Saschas-MacBook-Pro:helm sascha$ helm ls -A
+NAME       	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                      	APP VERSION
+homarr     	homarr     	2       	2026-12-11 13:57:27.523155 +0100 CET   	deployed	homarr-1.4.0               	0.16.0     
+homarr     	mealie     	1       	2026-12-11 13:23:31.245164 +0100 CET   	deployed	homarr-1.4.0               	0.16.0     
+traefik    	kube-system	1       	2026-10-02 13:37:16.911635438 +0000 UTC	deployed	traefik-40.1.4+up40.1.0    	v3.7.1     
+traefik-crd	kube-system	1       	2026-10-02 13:36:59.435623222 +0000 UTC	deployed	traefik-crd-40.1.4+up40.1.0	v3.7.1
+```
+Das sind die installierten Helm Charts.
+
+Den in dem Namespace "homarr" wollen wir nicht kaputtmachen, da das Dashboard schon konfiguriert wurde. Darum üben wir an 
+an dem im "mealie"-Namespace. Löschen wir den zuerst mal mit:
+```bash
+Saschas-MacBook-Pro:helm sascha$ helm uninstall -n mealie homarr 
+release "homarr" uninstalled
+
+Saschas-MacBook-Pro:helm sascha$ k get all -n mealie 
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/mealie-767874775d-r4b8p   1/1     Running   0          21h
+NAME             TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)          AGE
+service/mealie   LoadBalancer   10.43.210.38   192.168.64.6   9000:30971/TCP   24h
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mealie   1/1     1            1           21h
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/mealie-767874775d   1         1         1       21h
+```
+Sehr gut. Alles weg, außer Mealie. Jetzt können wir den Helm Chart mit unserer eigenen `values.yaml` installieren.
+
+Dazu fügen wir am Ende `--values=values.yaml` hinzu, wobei die Datei natürlich im aktuellen Verzeichnis liegen muss, 
+ansonsten muss man den gesamten Pfad dafür angeben.
+```bash
+Saschas-MacBook-Pro:helm sascha$ helm install homarr oben01/homarr --namespace mealie --values=values.yaml 
+NAME: homarr
+LAST DEPLOYED: Fri Dec 11 14:46:49 2026
+NAMESPACE: mealie
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+1. Get the application URL by running these commands:
+  http://chart-example.local/
+Saschas-MacBook-Pro:helm sascha$ k get all -n mealie 
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/homarr-59b54cc5d9-n2rm4   0/1     Running   0          12s
+pod/homarr-59b54cc5d9-twqnp   0/1     Running   0          12s
+pod/mealie-767874775d-r4b8p   1/1     Running   0          22h
+
+NAME             TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)          AGE
+service/homarr   ClusterIP      10.43.247.55   <none>         7575/TCP         13s
+service/mealie   LoadBalancer   10.43.210.38   192.168.64.6   9000:30971/TCP   24h
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/homarr   0/2     2            0           14s
+deployment.apps/mealie   1/1     1            1           22h
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/homarr-59b54cc5d9   2         2         0       14s
+replicaset.apps/mealie-767874775d   1         1         1       22h
+Saschas-MacBook-Pro:helm sascha$ 
+```
+Wir sehen: Helm hat unseren eigenen Wert für ReplicaCount übernommen, und es gibt jetzt ZWEI homarr-Pods in unserem 
+Cluster im mealie-Namespace. Yay! 
+
+Aber: Bei dieser Neuinstallation fehlen wieder wie oben die "enabled"-Werte für `persistence` auf. Darum laufen die 
+Pods nicht.
+
+![Zwei homarr Pods im Error State](./k9s-Helm-error-test.png "Zwei homarr Pods im Error State")
+
+OK, spielen wir noch ein bisschen weiter damit. Die fehlenden true-Flags bauen wir mit ein und fügen zum Spaß noch ein
+Label für die Pods hinzu.
+> Anmerkung: Bei einem Array aus Objekten wie "persistence" muss man ALLE Felder mit angeben, nicht nur die, die man 
+> ändern möchte. Also reicht es nicht, hier nur das Flag "enabled: true" einzufügen, sonst stimmt die Liste nicht mehr.
+```bash
+Saschas-MacBook-Pro:helm sascha$ vi values.yaml 
+Saschas-MacBook-Pro:helm sascha$ cat values.yaml 
+replicaCount: 2
+podLabels:
+  fjord: kommission
+persistence:
+  - name: homarr-config
+    enabled: true
+    storageClassName: "local-path"
+    accessMode: "ReadWriteOnce"
+    size: "50Mi"
+    mountPath: "/app/data/configs"
+  - name: homarr-database
+    enabled: true
+    storageClassName: "local-path"
+    accessMode: "ReadWriteOnce"
+    size: "50Mi"
+    mountPath: "/app/database"
+  - name: homarr-icons
+    enabled: true
+    storageClassName: "local-path"
+    accessMode: "ReadWriteOnce"
+    size: "50Mi"
+    mountPath: "/app/public/icons"
+```
+Diese geänderte Konfiguration kann man nun mit `helm upgrade` anwenden:
+
+```bash
+Saschas-MacBook-Pro:helm sascha$ helm upgrade -n mealie homarr oben01/homarr --values=values.yaml 
+Release "homarr" has been upgraded. Happy Helming!
+NAME: homarr
+LAST DEPLOYED: Fri Dec 11 15:10:30 2026
+NAMESPACE: mealie
+STATUS: deployed
+REVISION: 4
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+1. Get the application URL by running these commands:
+  http://chart-example.local/
+Saschas-MacBook-Pro:helm sascha$
+```
+Während das Upgrade läuft, beobachten wir das in k9s.
+Der erste Pod läuft schon, der zweite ist noch nicht da (eine Instanz im Status "Terminating", eine in "CrashLoopBackOff" 
+und eine in "ContainerCreating").
+![Neustart nach Upgrade](k9s-Helm-restart-1.png "Neustart nach Upgrade")
+
+Jetzt laufen beide. Hurra!
+![Jetzt laufen beide Pods korrekt](k9s-Helm-restart-2.png "Die Pods laufen jetzt korrekt")
+# Teil 4 Monitoring
