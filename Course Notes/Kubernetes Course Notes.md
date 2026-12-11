@@ -169,7 +169,7 @@ Kubernetes sorgt dafür, dass das Ding läuft. Wenn ich den Pod im Rancher Deskt
 
 Um das Grundgerüst für eine solche YAML-Datei zu bekommen, lassen wir Kubernetes ein Beispiel erzeugen.
 
-```bash
+```console
 kubectl run my-nginx-from-yaml --image=nginx --dry-run=client -o yaml > nginx-from-yaml.yaml
 ```
 
@@ -567,7 +567,7 @@ Jetzt endlich die Mealie-App in dem neuen Namespace deployen.
 
 Dazu erzeugen wir uns erst einmal ein Grundgerüst mit
 
-```bash
+```console
 k create deployment mealie –dry-run=client -o yaml > deployment.yaml
 ```
 
@@ -762,7 +762,7 @@ _Achtung:_ Da Kubernetes den ganzen Netzwerk-Traffic schon handhabt, muss/sollte
 Im Beispiel "frontend" von oben sehen wir, dass dieser Service vom Typ "ClusterIP" keine EXTERNAL-IP hat. Ein LoadBalancer wäre von außen erreichbar und hat dann eine externe IP-Adresse.
 
 Legt man einen LoadBalancer-Service an, so erzeugt der Cloud-Controller in Azure dafür einen Zugang über eine externe IP-Adresse. In Rancher Desktop geht das aber auch:
-```bash
+```console
 Saschas-MacBook-Pro:deployments sascha$ k edit svc frontend 
 # Please edit the object below. Lines beginning with a '#' will be ignored,
 # and an empty file will abort the edit. If an error occurs while saving this file will be
@@ -862,7 +862,7 @@ Forwarding from [::1]:9000 -> 9000
 ```  
 Wenn man den Prozess oben abbricht, ist das Port-Forwarding aber futsch und die Anwendung ist nicht mehr erreichbar. Es muss also ein LoadBalancer-Service her, der das Forwarding übernimmt.
 
-```bash
+```console
 Saschas-MacBook-Pro:mealie sascha$ k get service mealie -o yaml > service.yaml
 Saschas-MacBook-Pro:mealie sascha$ vi service.yaml
 ```
@@ -1016,7 +1016,7 @@ Wird der Pod vom Knoten entfernt, werden auch die Daten in dem Volumen permanent
 
 Starten wir nun den Pod aus dem obigen Beispiel, können wir darin in der Shell dann das Verzeichnis `/scratch` sehen:
 
-```bash
+```console
 Saschas-MacBook-Pro:deployments sascha$ k exec -it nginx-storage -- bash
 root@nginx-storage:/# ls -lh
 total 68K
@@ -1073,13 +1073,13 @@ Der Container "busybox" schläft nur für 1000 Sekunden, damit Kubernetes ihn ma
 
 Wenn wir den Pod jetzt starten, können wir uns in die beiden Container einloggen.
 
-```bash
+```console
 Saschas-MacBook-Pro:deployments sascha$ k exec -it nginx-storage --container nginx -- bash
 root@nginx-storage:/# cd scratch/
 root@nginx-storage:/scratch# echo 'hello from nginx' > hello.txt
 ```
 In einem zweiten Fenster öffnen wir eine Shell in den busybox-Container:
-```bash
+```console
 Saschas-MacBook-Pro:mealie sascha$ k exec -it nginx-storage -c busybox -- sh
 / # cd scratch/
 /scratch # ls -l
@@ -1091,7 +1091,7 @@ total 4
 Wir können hier nicht nur die zuvor angelegte Datei sehen, sondern auch in diese schreiben.
 
 Zurück in der anderen Sesssion:
-```bash
+```console
 root@nginx-storage:/scratch# cat hello.txt 
 hello from nginx
 hello from busybox
@@ -1145,7 +1145,7 @@ Hier fällt auf, dass wir keinen `storageClassName` angeben, Kubernetes nimmt da
 Stattdessen haben wir [accessModes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) und 
 `resources`. Darin geben wir an, dass wir 500 MiB an "Plattenplatz" beanspruchen wollen.
 
-```bash
+```console
 Saschas-MacBook-Pro:mealie sascha$ k apply -f storage.yaml 
 persistentvolumeclaim/mealie-data created
 Saschas-MacBook-Pro:mealie sascha$ k get persistentvolumeclaims 
@@ -1195,7 +1195,7 @@ Der Mount Point ist `/app/data`, sodass alles, was **darin** liegt, in dem Persi
 ist der Ort, in dem Mealie seine Logs, Datenbanken, User und alles andere ablegt. 
 
 Das Ganze wenden wir dann an:
-```bash
+```console
 Saschas-MacBook-Pro:mealie sascha$ k apply -f deployment.yaml 
 deployment.apps/mealie configured
 
@@ -1216,7 +1216,7 @@ Nach so einem Neustart sind dann die Dateien immer noch da.
 #### Und wo liegt der Storage jetzt?
 Das hängt davon ab, ob der Cluster in der Cloud oder _on-premise_ läuft. In Rancher Desktop können wir uns das z. B. so 
 anschauen:
-```bash
+```console
 Saschas-MacBook-Pro:mealie sascha$ k get storageclasses.storage.k8s.io 
 NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
 local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  69d
@@ -1298,7 +1298,7 @@ ausgewählte Ressource an.
 Man kann von der Übersichtstabelle aus direkt in die Shell des Containers des gewählten Pods gehen, indem man den Pod auswählt und 
 dann `s` drückt. Das ist das gleiche wie z. B. mit `kubectl exec -it mealie-767874775d-r4b8p -- /bin/bash`. Dort können
 wir uns beispielsweise ansehen, auf welcher Linux-Version dieser Container/Pod läuft.
-```bash
+```console
 <<K9s-Shell>> Pod: mealie/mealie-767874775d-r4b8p | Container: mealie 
 root@mealie-767874775d-r4b8p:/# cat /etc/os-release 
 PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
@@ -1363,7 +1363,7 @@ laufenden Cluster zugreifen.
 ## Packages mit Helm installieren
 Wie Linux-Package-Manager verwendet auch Helm **Repositories**, die für eine Installation durchsucht werden können. Diese
 Repos muss Helm sich zuerst einmal merken. Schauen wir mal, welche Repos es bisher kennt.
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ helm repo list
 no repositories to show
 ```
@@ -1374,7 +1374,7 @@ Für die App "Homarr" fügen wir ein neues Repo hinzu.
 
 Homarr ist eine Anwendung, um auf einem Dashboard andere Anwendungen aus seinem Homelab zu verlinken. Da können wir 
 später dann z. B. Mealie einhängen. Legen wir los:
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ helm repo add oben01 https://oben01.github.io/charts/
 "oben01" has been added to your repositories
 Saschas-MacBook-Pro:homelab sascha$ helm repo list
@@ -1392,7 +1392,7 @@ Jetzt können wir endlich das Package installieren.
 
 > ACHTUNG: Damit Helm die Anwendung nicht in unseren aktuell aktiven Namespace, sondern **in einen eigenen Namespace** 
 > installiert, müssen wir diesen beim Installationskommando mit `--namespace homarr --create-namespace` angeben.
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ helm install homarr oben01/homarr --namespace homarr --create-namespace
 NAME: homarr
 LAST DEPLOYED: Fri Dec 11 13:23:31 2026
@@ -1429,6 +1429,8 @@ Der Grund ist wohl, dass in dem Image kein persistenter Speicher dafür konfigur
 werden können.
 
 Wenn wir in k9s auf dem Service `d` für "describe" drücken und uns das YAML dazu anschauen, sehen wir warum.
+
+Also holen wir uns die Werte mal direkt aus dem Repository mit `helm show values`.
 ```yaml
 Saschas-MacBook-Pro:homelab sascha$ helm show values oben01/homarr --version 1.4.0
 # -- Default values for homarr
@@ -1447,7 +1449,6 @@ image:
 
 env:
 ...
-
 # -- Persistent storage configuration
 persistence:
   - name: homarr-config
@@ -1483,7 +1484,6 @@ persistence:
     size: "50Mi"
     # -- homarr-icons mount path inside the pod
     mountPath: "/app/public/icons"
-
 ...
 ```
 Da steht ein Haufen Zeug drin, aber der spannende Teil ist hier der Abschnitt `persistence`, wo alle drei Elemente nicht 
@@ -1491,14 +1491,14 @@ enabled sind. Darum pipen wir den Inhalt von `helm show values oben01/homarr --v
 diese, wobei wir aus "enabled: false" ein "enabled: true" machen.
 
 Um sicherzugehen, dass in unserem Cluster eine Storage Class vorhanden ist, verifizieren wir das noch mal mit:
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ k get storageclass
 NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
 local-path (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  69d
 ```
 Wo hätte die auch hin sein sollen? :-) Also gut, aktualisieren wir die existierende Installation mit unserer modifizierten
 Description:
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ helm upgrade homarr oben01/homarr -n homarr --version 1.4.0 -f homarr/homarr-values.yaml
 Release "homarr" has been upgraded. Happy Helming!
 NAME: homarr
@@ -1514,7 +1514,7 @@ NOTES:
 ```
 Scheint erfolgreich gewesen zu sein. Das heißt, es müssten jetzt drei neue PersistentVolumeClaims existieren. Checken
 wir das mal:
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ k get pvc -n homarr
 NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
 homarr-config     Bound    pvc-83b73a90-efe5-48a5-af90-08107e9c4f15   50Mi       RWO            local-path     <unset>                 22s
@@ -1525,7 +1525,7 @@ Yippie! Und siehe da: Jetzt zeigt auch k9s den Pod als "Running" an.
 ![Homarr läuft endlich](images/k9s-Overview-homarr-success.png "Homarr läuft endlich")
 Weiter im Text...
 
-## Was wurde mit der Installation im Cluster angelegt
+## Was wurde mit der Installation im Cluster angelegt?
 Das schöne an Helm ist, dass man damit alles, was die Anwendung braucht, in einem Rutsch anlegen kann, statt nur die 
 Container. OK, hier fehlte halt der Storage, aber das haben wir ja schnell repariert. 
 
@@ -1547,9 +1547,9 @@ replicaset.apps/homarr-dbbb9d6f6    1         1         1       8m34s
 ```
 Mit dem "helm install" wurden also nicht nur ein Pod, sondern auch ein Deployment und ein Service mit angelegt.
 
-Lektion: Helm Charts sind ein komplettes Paket aller Kubernetes-Ressourcen, um eine Anwendung zu betreiben.
+> Lektion: Helm Charts sind ein komplettes Paket aller Kubernetes-Ressourcen, um eine Anwendung zu betreiben.
 
-OK, wir sehen oben in der Liste, dass ein Service mit angelegt wurde, und dass der auf Port 7575 lauscht. Checken 
+Wir sehen oben in der Liste, dass ein Service mit angelegt wurde, und dass der auf Port 7575 lauscht. Checken 
 wir das mal im Browser.
 
 Tadaaa!!
@@ -1598,7 +1598,7 @@ Wenn man bei einer "Custom Installation" bestimmte Werte aus der `values.yaml` �
 einer eigenen Datei überschreiben und im Aufruf der Installation mitgeben. 
 
 Beispiel:
-```bash
+```console
 Saschas-MacBook-Pro:homelab sascha$ mkdir helm
 Saschas-MacBook-Pro:homelab sascha$ cd helm && vi values.yaml
 Saschas-MacBook-Pro:helm sascha$ cat values.yaml 
@@ -1607,7 +1607,7 @@ replicaCount: 2
 Unsere eigene `values.yaml` setzt allein die Anzahl der Replicas auf 2 (statt 1 wie im Original).
 
 Gucken wir zuerst noch einmal, was es schon alles gibt:
-```bash
+```console
 Saschas-MacBook-Pro:helm sascha$ helm ls -A
 NAME       	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                      	APP VERSION
 homarr     	homarr     	2       	2026-12-11 13:57:27.523155 +0100 CET   	deployed	homarr-1.4.0               	0.16.0     
@@ -1619,7 +1619,7 @@ Das sind die installierten Helm Charts.
 
 Den in dem Namespace "homarr" wollen wir nicht kaputtmachen, da das Dashboard schon konfiguriert wurde. Darum üben wir an 
 an dem im "mealie"-Namespace. Löschen wir den zuerst mal mit:
-```bash
+```console
 Saschas-MacBook-Pro:helm sascha$ helm uninstall -n mealie homarr 
 release "homarr" uninstalled
 
@@ -1637,7 +1637,7 @@ Sehr gut. Alles weg, außer Mealie. Jetzt können wir den Helm Chart mit unserer
 
 Dazu fügen wir am Ende `--values=values.yaml` hinzu, wobei die Datei natürlich im aktuellen Verzeichnis liegen muss, 
 ansonsten muss man den gesamten Pfad dafür angeben.
-```bash
+```console
 Saschas-MacBook-Pro:helm sascha$ helm install homarr oben01/homarr --namespace mealie --values=values.yaml 
 NAME: homarr
 LAST DEPLOYED: Fri Dec 11 14:46:49 2026
@@ -1680,7 +1680,7 @@ OK, spielen wir noch ein bisschen weiter damit. Die fehlenden true-Flags bauen w
 Label für die Pods hinzu.
 > Anmerkung: Bei einem Array aus Objekten wie "persistence" muss man ALLE Felder mit angeben, nicht nur die, die man 
 > ändern möchte. Also reicht es nicht, hier nur das Flag "enabled: true" einzufügen, sonst stimmt die Liste nicht mehr.
-```bash
+```console
 Saschas-MacBook-Pro:helm sascha$ vi values.yaml 
 Saschas-MacBook-Pro:helm sascha$ cat values.yaml 
 replicaCount: 2
@@ -1708,7 +1708,7 @@ persistence:
 ```
 Diese geänderte Konfiguration kann man nun mit `helm upgrade` anwenden:
 
-```bash
+```console
 Saschas-MacBook-Pro:helm sascha$ helm upgrade -n mealie homarr oben01/homarr --values=values.yaml 
 Release "homarr" has been upgraded. Happy Helming!
 NAME: homarr
