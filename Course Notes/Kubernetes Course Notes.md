@@ -1618,7 +1618,7 @@ traefik-crd	kube-system	1       	2026-10-02 13:36:59.435623222 +0000 UTC	deploye
 Das sind die installierten Helm Charts.
 
 Den in dem Namespace "homarr" wollen wir nicht kaputtmachen, da das Dashboard schon konfiguriert wurde. Darum üben wir an 
-an dem im "mealie"-Namespace. Löschen wir den zuerst mal mit:
+dem im "mealie"-Namespace. Löschen wir den zuerst mal mit:
 ```console
 Saschas-MacBook-Pro:helm sascha$ helm uninstall -n mealie homarr 
 release "homarr" uninstalled
@@ -1671,18 +1671,20 @@ Saschas-MacBook-Pro:helm sascha$
 Wir sehen: Helm hat unseren eigenen Wert für ReplicaCount übernommen, und es gibt jetzt ZWEI homarr-Pods in unserem 
 Cluster im mealie-Namespace. Yay! 
 
-Aber: Bei dieser Neuinstallation fehlen wieder wie oben die "enabled"-Werte für `persistence` auf. Darum laufen die 
-Pods nicht.
+Aber: Bei dieser Neuinstallation fehlen wieder wie oben die "enabled"-Werte für `persistence`. Darum laufen die 
+Pods wieder nicht.
 
 ![Zwei homarr Pods im Error State](images/k9s-Helm-error-test.png "Zwei homarr Pods im Error State")
 
-OK, spielen wir noch ein bisschen weiter damit. Die fehlenden true-Flags bauen wir mit ein und fügen zum Spaß noch ein
+OK, dann spielen wir noch ein bisschen weiter damit. Die fehlenden true-Flags bauen wir mit ein und fügen zum Spaß noch ein
 Label für die Pods hinzu.
 > Anmerkung: Bei einem Array aus Objekten wie "persistence" muss man ALLE Felder mit angeben, nicht nur die, die man 
 > ändern möchte. Also reicht es nicht, hier nur das Flag "enabled: true" einzufügen, sonst stimmt die Liste nicht mehr.
 ```console
 Saschas-MacBook-Pro:helm sascha$ vi values.yaml 
 Saschas-MacBook-Pro:helm sascha$ cat values.yaml 
+``` 
+```yaml
 replicaCount: 2
 podLabels:
   fjord: kommission
@@ -1723,11 +1725,14 @@ NOTES:
   http://chart-example.local/
 Saschas-MacBook-Pro:helm sascha$
 ```
-Während das Upgrade läuft, beobachten wir das in k9s.
-Der erste Pod läuft schon, der zweite ist noch nicht da (eine Instanz im Status "Terminating", eine in "CrashLoopBackOff" 
-und eine in "ContainerCreating").
+Während das Upgrade läuft, beobachten wir das parallel dazu in k9s.
+
+Der erste Pod läuft schon, der zweite ist noch nicht da. Während der aktualisiert und gestartet wird, gibt es 
+eine Instanz im Status "Terminating", eine in "CrashLoopBackOff" und eine in "ContainerCreating".
+
 ![Neustart nach Upgrade](images/k9s-Helm-restart-1.png "Neustart nach Upgrade")
 
 Jetzt laufen beide. Hurra!
 ![Jetzt laufen beide Pods korrekt](images/k9s-Helm-restart-2.png "Die Pods laufen jetzt korrekt")
+
 # Teil 4 Monitoring
