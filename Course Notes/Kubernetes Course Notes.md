@@ -612,7 +612,7 @@ Forwarding from [::1]:9000 -> 9000
 
 Das Terminal bleibt an der Stelle offen, weil das Port-Forwarding ein aktiver Vordergrundprozess ist. Wir können derweil im Browser http://localhost:9000 aufrufen, um die Anwendung zu sehen.
 
-![Mealie im Browser](../mealie-screenshot.png)
+![Mealie im Browser](images/mealie-screenshot.png)
 
 Mit jedem Klick sieht man dann auf der Konsole:
 
@@ -1242,13 +1242,13 @@ Bisher haben wir ausschließlich mit `kubectl` gearbeitet und noch nicht mit k9s
 ## Übersicht
 Wenn man `k9s` startet, sieht man zunächst diese Übersichtstabelle:
 
-![Die Übersichtstabelle nach Start von k9s](./k9s-Overview.png "Übersichtstabelle des default-Namespaces")
+![Die Übersichtstabelle nach Start von k9s](images/k9s-Overview.png "Übersichtstabelle des default-Namespaces")
 
 Sie zeigt die Ressourcen im aktuellen Namespace. In der zweiten Spalte im Header sieht man eine Auswahl der existierenden 
 Namespaces mit einer Zuordnung zu Ziffern, über die man die Liste danach filtern kann. Im Screenshot ist der `default`-
 Namespace ausgewählt. Drückt man die '0' für 'all', sieht man auch die Ressourcen im `mealie`- und `kube-system`-Namespace:
 
-![Aktualisierte Tabelle nach Drücken von 0, um alle Ressourcen anzuzeigen](./k9s-Overview-all.png "Übersichtstabelle mit allen Namespaces")
+![Aktualisierte Tabelle nach Drücken von 0, um alle Ressourcen anzuzeigen](images/k9s-Overview-all.png "Übersichtstabelle mit allen Namespaces")
 Jetzt wird auch unsere laufende Mealie-Anwendung mit aufgelistet.
 
 Oben links im Fenster sehen wir den aktuellen Kontext, Cluster und User sowie ein paar kleine Metriken zum Zustand des 
@@ -1269,7 +1269,7 @@ zeigt mir k9s statt der Pods die aktuellen Deployments.
 ### Hilfe
 Wenn man nicht weiter weiß, kann man jederzeit `?` eingeben, und eine Liste von Kommandos anzeigen lassen, die im 
 gewählten Kontext verfügbar sind.
-![Liste der Kommandos für Pods](k9s-Commands-help.png)
+![Liste der Kommandos für Pods](images/k9s-Commands-help.png)
 
 ## Pods
 Direkt nach dem Start von k9s öffnet sich standardmäßig die Liste der Pods. 
@@ -1284,10 +1284,10 @@ Eine der am häufigsten genutzten Funktionen ist, sich die Logs eines laufenden 
 drückt dann `l`, zeigt k9s das Log dieses Pods an. Im Header des Fensters sehen wir zudem den Hinweis auf das Kommando
 `s`, das das automatische Scrollen ein- und ausschaltet, womit wir das Log live beobachten können.
 
-![Log-View des mealie-Pods](./k9s-Log-View-mealie.png "Log-View des mealie-Pods")
+![Log-View des mealie-Pods](images/k9s-Log-View-mealie.png "Log-View des mealie-Pods")
 
 Hier kann man jetzt genau wie in vi mit Eingabe von `/` eine Suche öffnen (ein Eingabefeld zwischen Header und Tabelle öffnet sich) und z. B. nach "user" suchen. 
-![Log-View mit Suche](./k9s-Log-View-search.png "Log-View mit Suche")
+![Log-View mit Suche](images/k9s-Log-View-search.png "Log-View mit Suche")
 Die Suche funktioniert übrigens auch in der Übersichtstabelle der Pods.
 
 ### Y zum Anzeigen des yaml-Files
@@ -1325,29 +1325,29 @@ stattdessen `Ctrl+D` drückt, wird der Pod gelöscht. Das gleiche gilt dafür, w
 und wieder zurück in der Übersicht ist. Drückt man die Tasten dann erneut, weil es vielleicht nicht schnell genug ging... 
 
 Zum Glück fragt k9s vorher noch einmal zurück, ob man die Ressource wirklich löschen will.
-![Delete Pod?](k9s-Overview-delete-pod.png "Pod löschen")
+![Delete Pod?](images/k9s-Overview-delete-pod.png "Pod löschen")
 
 ### Shift+F für Port-Forwarding
 Sehr nett ist die Möglichkeit, das Port-Forwarding direkt aus der Übersicht zu bearbeiten. Pod auswählen und `Shift+F` 
 drücken:
-![Port Forwarding konfigurieren](k9s-Overview-port-forward.png "Port Forwarding konfigurieren")
+![Port Forwarding konfigurieren](images/k9s-Overview-port-forward.png "Port Forwarding konfigurieren")
 
 ## Deployments
 Gibt man in der Kommandozeile (remember? `:` zum Öffnen des Eingabefelds) "deployment" ein, zeigt k9s diese in der Liste 
 an.
-![Übersicht über die Deployments](k9s-Overview-deployments.png "Übersicht der Deployments")
+![Übersicht über die Deployments](images/k9s-Overview-deployments.png "Übersicht der Deployments")
 
 ### Deployment skalieren mit S
 In der Deployment-Übersicht kann man mit der Taste `s` die Anzahl der Replicas innerhalb des Deployments einstellen. 
 Der eingegebene Wert wird sofort angewendet. Sehr cool.
-![Skalieren eines Deployments](k9s-Overview-deployments-scale.png "Skalieren eines Deployments")
+![Skalieren eines Deployments](images/k9s-Overview-deployments-scale.png "Skalieren eines Deployments")
 
 ## Services 
 Selbstverständlich sind auch die Services hier bearbeitbar. Das ist extrem nützlich, um zu sehen, welche IP-Adressen im 
 Cluster in Verwendung sind. Wir öffnen also mit `:` das Eingabefeld und geben ein 'services', oder auch die Abkürzung 
 'svc'.
 
-![Liste der Services](k9s-Overview-services.png "Liste der Services")
+![Liste der Services](images/k9s-Overview-services.png "Liste der Services")
 
 ### Bearbeiten mit E
 Wenn ein Eintrag markiert ist, kann man durch Drücken der Taste `e` die YAML-Ansicht zum Bearbeiten öffnen.
@@ -1409,7 +1409,7 @@ Wenn wir JETZT noch mal in k9s nachgucken, sehen wir auch schon den neuen Pod in
 
 Ups! Da sehen wir auch schon den ersten Fehler:
 
-![Error nach Homarr-Installation](./k9s-Overview-homarr-error.png "Homarr Error")
+![Error nach Homarr-Installation](images/k9s-Overview-homarr-error.png "Homarr Error")
 
 Ein Druck auf `l` zeigt uns das Log, und dort sehen wir einen konkreten Error, dass eine erforderliche Datenbank nicht 
 existiert.
@@ -1522,7 +1522,7 @@ homarr-database   Bound    pvc-bc912442-6895-4e95-af69-edb4a288acbb   50Mi      
 homarr-icons      Bound    pvc-d10dfd3a-943b-4b42-b9ba-0667f15af539   50Mi       RWO            local-path     <unset>                 22s
 ```
 Yippie! Und siehe da: Jetzt zeigt auch k9s den Pod als "Running" an. 
-![Homarr läuft endlich](k9s-Overview-homarr-success.png "Homarr läuft endlich")
+![Homarr läuft endlich](images/k9s-Overview-homarr-success.png "Homarr läuft endlich")
 Weiter im Text...
 
 ## Was wurde mit der Installation im Cluster angelegt
@@ -1553,7 +1553,7 @@ OK, wir sehen oben in der Liste, dass ein Service mit angelegt wurde, und dass d
 wir das mal im Browser.
 
 Tadaaa!!
-![Homarr Startseite](Homarr-Startseite.png "Homarr Startseite")
+![Homarr Startseite](images/Homarr-Startseite.png "Homarr Startseite")
 Hier kann man jetzt fleißig das Dashboard nach Belieben bearbeiten.
 
 ## Customizing einer Helm-Installation
@@ -1674,7 +1674,7 @@ Cluster im mealie-Namespace. Yay!
 Aber: Bei dieser Neuinstallation fehlen wieder wie oben die "enabled"-Werte für `persistence` auf. Darum laufen die 
 Pods nicht.
 
-![Zwei homarr Pods im Error State](./k9s-Helm-error-test.png "Zwei homarr Pods im Error State")
+![Zwei homarr Pods im Error State](images/k9s-Helm-error-test.png "Zwei homarr Pods im Error State")
 
 OK, spielen wir noch ein bisschen weiter damit. Die fehlenden true-Flags bauen wir mit ein und fügen zum Spaß noch ein
 Label für die Pods hinzu.
@@ -1726,8 +1726,8 @@ Saschas-MacBook-Pro:helm sascha$
 Während das Upgrade läuft, beobachten wir das in k9s.
 Der erste Pod läuft schon, der zweite ist noch nicht da (eine Instanz im Status "Terminating", eine in "CrashLoopBackOff" 
 und eine in "ContainerCreating").
-![Neustart nach Upgrade](k9s-Helm-restart-1.png "Neustart nach Upgrade")
+![Neustart nach Upgrade](images/k9s-Helm-restart-1.png "Neustart nach Upgrade")
 
 Jetzt laufen beide. Hurra!
-![Jetzt laufen beide Pods korrekt](k9s-Helm-restart-2.png "Die Pods laufen jetzt korrekt")
+![Jetzt laufen beide Pods korrekt](images/k9s-Helm-restart-2.png "Die Pods laufen jetzt korrekt")
 # Teil 4 Monitoring
