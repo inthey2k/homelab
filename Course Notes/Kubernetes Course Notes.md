@@ -25,7 +25,7 @@ Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kuberne
     * [Mealie-Anwendung von außen erreichbar machen](#mealie-anwendung-von-außen-erreichbar-machen)
   * [Lektion 8 Ingresses](#lektion-8-ingresses)
   * [Lektion 9 Storage](#lektion-9-storage)
-    * [9.1 Ephemeral Storage](#91-epheremal-storage)
+    * [9.1 Ephemeral Storage](#91-ephemeral-storage)
     * [9.2 Persistent Storage](#92-persistent-storage)
       * [Und wo liegt der Storage jetzt?](#und-wo-liegt-der-storage-jetzt)
 * [Teil 2 - k9s](#teil-2---k9s)
@@ -51,11 +51,16 @@ Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kuberne
   * [Packages mit Helm installieren](#packages-mit-helm-installieren)
     * [Repo hinzufügen](#repo-hinzufügen)
     * [Package installieren](#package-installieren)
-  * [Was wurde mit der Installation im Cluster angelegt](#was-wurde-mit-der-installation-im-cluster-angelegt)
+  * [Was wurde mit der Installation im Cluster angelegt?](#was-wurde-mit-der-installation-im-cluster-angelegt)
   * [Customizing einer Helm-Installation](#customizing-einer-helm-installation)
 * [Teil 4 Monitoring](#teil-4-monitoring)
+  * [Installation von Kube Prometheus](#installation-von-kube-prometheus)
+  * [Was machen diese neuen Pods?](#was-machen-diese-neuen-pods-)
+  * [Wie sehen wir das Dashboard?](#wie-sehen-wir-das-dashboard)
+  * [Grafana-Passwort ändern](#grafana-passwort-ändern)
+  * [Persistent Storage aktivieren](#persistent-storage-aktivieren)
+  * [Port-Forwarding durch LoadBalancer ersetzen](#port-forwarding-durch-loadbalancer-ersetzen)
 <!-- TOC -->
-
 # Teil 1 Installationen und kubectl
 ## Installation von Rancher Desktop, kubectl und k9s
 
