@@ -47,7 +47,7 @@ GitHub startet automatisch die erneute Validierung. Wo zuvor noch der Error stan
 
 Nach erfolgreichem Abschluss beider Checks wird der Merge-Button wieder aktiviert.
 
-![Quality Gate – Merge allowed](../images/quality-gate-passed.png)
+![Quality Gate – Merge allowed](../images/quality-gate-success.png)
 
 ## Ergebnis
 
