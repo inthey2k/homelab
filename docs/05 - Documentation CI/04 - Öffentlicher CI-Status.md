@@ -8,8 +8,8 @@ In GitHub gibt es dafür sogenannte Status-Badges. Das sind dynamisch generierte
 
 In der README.md direkt unterhalb der Hauptüberschrift kommt folgende Markdown-Zeile dazu:
 
-```
-[![Documentation CI](https://github.com/inthey2k/homelab/actions/workflows/documentation-ci.yaml/badge.svg?branch=main&event=push)](https://github.com/inthey2k/homelab/actions/workflows/documentation-ci.yaml)
+```markdown
+![Documentation CI](https://github.com/inthey2k/homelab/actions/workflows/documentation-ci.yaml/badge.svg?branch=main&event=push)](https://github.com/inthey2k/homelab/actions/workflows/documentation-ci.yaml)
 ```
 
 Die Markdown-Zeile enthält zwei Elemente:
@@ -34,7 +34,7 @@ Das ist insbesondere für unsere späteren Tests wichtig. Wenn wir in einem sepa
 
 ## Veröffentlichung
 
-```
+```bash
 git add README.md
 git commit -m "Added a badge to show the CI workflow status for the documentation check"
 git push

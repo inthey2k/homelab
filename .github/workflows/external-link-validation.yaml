@@ -1,0 +1,29 @@
+name: External Link Validation
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-link-check:
+    name: Validate External Links
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate external links
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --config lychee-external.toml --verbose --no-progress 'README.md' 'docs/**/*.md'
+          fail: true
+          failIfEmpty: true
+          jobSummary: true
+

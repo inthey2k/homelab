@@ -1,0 +1,10 @@
+# Lychee configuration for external link validation
+# Homelab Documentation Quality Assurance
+
+offline = false
+
+# Check HTTP and HTTPS links only
+scheme = ["http", "https"]
+
+# Exclude private networks and localhost
+exclude_all_private = true
