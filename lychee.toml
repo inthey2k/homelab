@@ -1,0 +1,5 @@
+# Lychee configuration for the Homelab repository
+# Documentation Quality Assurance
+
+# Check local file and image references only
+offline = true
