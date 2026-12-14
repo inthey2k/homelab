@@ -1406,10 +1406,15 @@ NOTES:
   http://chart-example.local/
 ```
 Wenn wir JETZT noch mal in k9s nachgucken, sehen wir auch schon den neuen Pod in unserem Namespace.
+> Anmerkung: Neu angelegte Namespaces zeigt k9s nicht automatisch oben om Menü zur Auswahl an (siehe Screenshot), sondern erst, wenn man sie
+> einmal aktiv genutzt hat. Um das zu forcieren kann man `:ns` eingeben, um sich alle Namespaces anzeigen zu lassen, und 
+> dann den bisher noch nicht sichtbaren Namespace mit `ENTER` 'betreten'. Dann fügt k9s ihn auch oben zum Menü hinzu.
 
 Ups! Da sehen wir auch schon den ersten Fehler:
 
 ![Error nach Homarr-Installation](images/k9s-Overview-homarr-error.png "Homarr Error")
+> Noch eine Anmerkung: Der Screenshot passt nicht zum aktuellen Kommando, sondern zeigt den Error im Namespace mealie aus einem 
+> anderen Installationsversuch, da ich von dem hier konkret aufgetretenen Fehler keinen Screenshot gemacht habe.
 
 Ein Druck auf `l` zeigt uns das Log, und dort sehen wir einen konkreten Error, dass eine erforderliche Datenbank nicht 
 existiert.
@@ -1737,3 +1742,324 @@ Jetzt laufen beide. Hurra!
 ![Jetzt laufen beide Pods korrekt](images/k9s-Helm-restart-2.png "Die Pods laufen jetzt korrekt")
 
 # Teil 4 Monitoring
+Wer einen Cluster mit Anwendungen betreibt, will/muss auch sehen können, was die alle gerade so tun, und ob es ihnen auch
+gut geht, bzw. wie sie sich benehmen. Also brauchen wir natürlich auch ein Monitoring.
+
+Das Monitoring sammelt Metriken des Clusters und visualisiert sie für eine einfache Bewertung.
+
+> Was ist eine Metrik? 
+> Das ist eine Zahl zur Beurteilung der Leistung oder des Status eines Prozesses. Z. B. Speicher- oder CPU-Nutzung.
+
+Jetzt, wo wir Helm haben, ist so ein Monitoring Stack auch ratz-fatz installiert. Let's go.
+
+## Installation von Kube Prometheus
+[Kube Prometheus](https://github.com/prometheus-operator/kube-prometheus) ist ein Helm Chart für einen sehr weit 
+verbreiteten Monitoring Stack. Darin enthalten sind
+- Prometheus Operator
+- Prometheus
+- Alertmanager
+- Grafana
+- kube-state-metrics
+- Node Exporter
+- Dashboard und Alarmregeln
+
+Zuerst fügen wir das Repo für den Helm Chart der Community Edition hinzu:
+```console
+Saschas-MacBook-Pro:homelab sascha$ helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+"prometheus-community" has been added to your repositories
+
+Saschas-MacBook-Pro:homelab sascha$ helm repo update
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "oben01" chart repository
+...Successfully got an update from the "prometheus-community" chart repository
+Update Complete. ⎈Happy Helming!⎈
+```
+Für Prometheus legen wir _en passant_ einen neuen Namespace an, in dem der Monitoring Stack dann betrieben wird. Der Name
+"prometheus-stack" ist unser Name, unter dem wir diesen Release im Cluster betreiben:
+```console
+Saschas-MacBook-Pro:homelab sascha$ helm ls -A
+NAME       	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                      	APP VERSION
+homarr     	homarr     	2       	2026-12-11 13:57:27.523155 +0100 CET   	deployed	homarr-1.4.0               	0.16.0     
+homarr     	mealie     	4       	2026-12-11 15:10:30.155844 +0100 CET   	deployed	homarr-1.4.0               	0.16.0     
+traefik    	kube-system	1       	2026-10-02 13:37:16.911635438 +0000 UTC	deployed	traefik-40.1.4+up40.1.0    	v3.7.1     
+traefik-crd	kube-system	1       	2026-10-02 13:36:59.435623222 +0000 UTC	deployed	traefik-crd-40.1.4+up40.1.0	v3.7.1     
+
+Saschas-MacBook-Pro:homelab sascha$ helm install prometheus-stack prometheus-community/kube-prometheus-stack --namespace=monitoring --create-namespace
+NAME: prometheus-stack
+LAST DEPLOYED: Mon Dec 14 09:23:06 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+kube-prometheus-stack has been installed. Check its status by running:
+  kubectl --namespace monitoring get pods -l "release=prometheus-stack"
+
+Get Grafana 'admin' user password by running:
+  kubectl --namespace monitoring get secrets prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo
+
+Access Grafana local instance:
+  export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=prometheus-stack" -oname)
+  kubectl --namespace monitoring port-forward $POD_NAME 3000
+
+Get your grafana admin user password by running:
+  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+
+Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
+
+Saschas-MacBook-Pro:homelab sascha$ helm ls -A
+NAME            	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART                       	APP VERSION
+homarr          	mealie     	4       	2026-12-11 15:10:30.155844 +0100 CET   	deployed	homarr-1.4.0                	0.16.0     
+homarr          	homarr     	2       	2026-12-11 13:57:27.523155 +0100 CET   	deployed	homarr-1.4.0                	0.16.0     
+prometheus-stack	monitoring 	1       	2026-12-14 09:23:06.509556 +0100 CET   	deployed	kube-prometheus-stack-96.2.1	v0.95.2    
+traefik         	kube-system	1       	2026-10-02 13:37:16.911635438 +0000 UTC	deployed	traefik-40.1.4+up40.1.0     	v3.7.1     
+traefik-crd     	kube-system	1       	2026-10-02 13:36:59.435623222 +0000 UTC	deployed	traefik-crd-40.1.4+up40.1.0 	v3.7.1     
+```
+
+Sehr schön! Installation erfolgreich, dann schauen wir doch mal nach, welche Pods jetzt laufen:
+```console
+Saschas-MacBook-Pro:homelab sascha$ kubectl get pod --namespace=monitoring
+NAME                                                     READY   STATUS    RESTARTS   AGE
+alertmanager-prometheus-stack-kube-prom-alertmanager-0   2/2     Running   0          2m2s
+prometheus-prometheus-stack-kube-prom-prometheus-0       2/2     Running   0          2m2s
+prometheus-stack-grafana-5d669c866c-db2jx                3/3     Running   0          2m10s
+prometheus-stack-kube-prom-operator-58cb58f998-tm4dv     1/1     Running   0          2m10s
+prometheus-stack-kube-state-metrics-5c9f5d6cdb-zsc7s     1/1     Running   0          2m10s
+prometheus-stack-prometheus-node-exporter-s2gh7          1/1     Running   0          2m10s
+```
+## Was machen diese neuen Pods? 
+Der Monitoring Stack besteht aus mehreren Komponenten, die zusammenarbeiten.
+
+- **prom-alertmanager** (2 Instanzen) - 
+  Wird konfiguriert, um bei bestimmten Werten einen Alert auszulösen. Z. B. eine Mail bei bestimmten RAM-Verbrauch.
+- **prom-prometheus** (2 Instanzen) - 
+  Sammelt und speichert die Metriken als "Time Series" mit Zeitstempel, sodass man die Werte über die Zeit beobachten kann.
+- **grafana** (3 Instanzen) - 
+  Die Visualisierungskomponente, mit der die Dashboards angezeigt werden
+- **kube-prom-operator** (1 Instanz) - 
+  Vereinfacht den Betrieb von Prometheus und Grafana in Kubernetes, da diese Anwendungen ursprünglich standalone-Anwendungen sind.
+- **kube-state-metrics** (1 Instanz) - 
+  Lauscht auf den Kube-API-Server und generiert die Metriken über den Status von Objekten (Deployments, Pods, etc.) und gibt diese and Prometheus weiter. 
+- **prometheus-node-exporter** (1 Instanz) - 
+  Läuft als Agent direkt auf den Nodes und sammelt Performance-Daten über die Nodes selbst. 
+  
+## Wie sehen wir das Dashboard?
+Natürlich über einen Service! Schauen wir erst einmal, was es da so gibt:
+```console
+Saschas-MacBook-Pro:homelab sascha$ k get svc --namespace monitoring -o wide
+NAME                                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE   SELECTOR
+alertmanager-operated                       ClusterIP   None            <none>        9093/TCP,9094/TCP,9094/UDP   48m   app.kubernetes.io/name=alertmanager
+prometheus-operated                         ClusterIP   None            <none>        9090/TCP                     48m   app.kubernetes.io/name=prometheus
+prometheus-stack-grafana                    ClusterIP   10.43.214.163   <none>        80/TCP                       48m   app.kubernetes.io/instance=prometheus-stack,app.kubernetes.io/name=grafana
+prometheus-stack-kube-prom-alertmanager     ClusterIP   10.43.209.210   <none>        9093/TCP,8080/TCP            48m   alertmanager=prometheus-stack-kube-prom-alertmanager,app.kubernetes.io/name=alertmanager
+prometheus-stack-kube-prom-operator         ClusterIP   10.43.114.102   <none>        443/TCP                      48m   app=kube-prometheus-stack-operator,release=prometheus-stack
+prometheus-stack-kube-prom-prometheus       ClusterIP   10.43.49.212    <none>        9090/TCP,8080/TCP            48m   app.kubernetes.io/name=prometheus,operator.prometheus.io/name=prometheus-stack-kube-prom-prometheus
+prometheus-stack-kube-state-metrics         ClusterIP   10.43.66.13     <none>        8080/TCP                     48m   app.kubernetes.io/instance=prometheus-stack,app.kubernetes.io/name=kube-state-metrics
+prometheus-stack-prometheus-node-exporter   ClusterIP   10.43.100.187   <none>        9100/TCP                     48m   app.kubernetes.io/instance=prometheus-stack,app.kubernetes.io/name=prometheus-node-exporter
+```
+Der dritte von oben, `prometheus-stack-grafana`, ist unser Ansprechpartner. Für diesen richten wir ein Port Forwarding ein.
+
+Das geht am einfachsten in k9s, wo wir zuerst mit `:svc` die Liste der Services öffnen und dann auf dem ausgewählten 
+Service "prometheus-stack-grafana" `Shift+f` drücken:
+
+![Port Forwarding für Grafana](./images/k9s-Prometheus-svc-pf.png "Grafana erhält standardmäßig Port 3000")
+
+Damit müsste die Grafana-Seite jetzt über `localhost:3000` erreichbar sein.
+
+Bingo!
+![Grafana Loginseite](./images/Grafana-Loginseite.png "Loginseite von Grafana")
+Öhm! Woher bekommen wir jetzt die Zugangsdaten?
+
+Das Passwort wird während der Installation generiert. Der User ist "admin". Aber wir erfahren wir, welches Passwort 
+aktuell gilt?
+
+Easy: Steht ja weiter oben direkt im Output mit der Erfolgsmeldung nach der Installation. Brauchen wir nur dort herauszukopieren, zwinky-zwonky. :-) 
+```console
+Saschas-MacBook-Pro:homelab sascha$ kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+JRdaWUKaXW56hC4JTeAyezA5UPyb5nHUgvgUdOpS
+```
+Damit kommen wir rein!
+![Grafana Dashboard](./images/Grafana-Dashboard.png "Dashboard von Grafana")
+Das Passwort ändern wir gleich nach dem ersten Login.
+## Grafana-Passwort ändern
+Zum Ändern des Passworts gibt es mehrere Möglichkeiten. Zwei davon sind:
+- Passwort über die GUI in den Profileinstellungen ändern
+- Passwort in einer `values.yaml`-Datei setzen und Prometheus updaten
+
+Die zweite Möglichkeit ist natürlich für uns auf der Konsole die spannendere. :-)
+
+Wir erzeugen also zunächst eine YAML-Datei mit dem neuen Passwort:
+```yaml
+grafana:
+  adminUser: admin
+  adminPassword: mein-neues-passwort
+```
+Bevor das neue Passwort verwendet werden kann, muss zwingend das alte gelöscht werden.
+```console
+Saschas-MacBook-Pro:homelab sascha$ vi prometheus/values.yaml
+
+Saschas-MacBook-Pro:homelab sascha$ kubectl delete secret -n monitoring prometheus-stack-grafana 
+secret "prometheus-stack-grafana" deleted from monitoring namespace
+```
+Jetzt kann Prometheus mit dem neuen Passwort in der YAML-Datei aktualisiert werden:
+```console
+Saschas-MacBook-Pro:homelab sascha$ helm upgrade prometheus-stack prometheus-community/kube-prometheus-stack -n monitoring -f prometheus/values.yaml 
+Release "prometheus-stack" has been upgraded. Happy Helming!
+NAME: prometheus-stack
+LAST DEPLOYED: Mon Dec 14 12:42:24 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+NOTES:
+kube-prometheus-stack has been installed. Check its status by running:
+  kubectl --namespace monitoring get pods -l "release=prometheus-stack"
+
+Get Grafana 'admin' user password by running:
+  kubectl --namespace monitoring get secrets prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo
+
+Access Grafana local instance:
+  export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=prometheus-stack" -oname)
+  kubectl --namespace monitoring port-forward $POD_NAME 3000
+
+Get your grafana admin user password by running:
+  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+
+Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
+```
+## Persistent Storage aktivieren
+Normalerweise läuft Grafana in Clustern 'stateless' und hat keinen eigenen Persistent Storage. Aber für unsere Zwecke im
+Homelab möchten wir den Aufwand mit einem Sidecar-Container und Config-Maps erst einmal sparen. Darum fügen wir der `values.yaml` noch
+die Angabe für `persistence` hinzu:
+```yaml
+grafana:
+  adminUser: admin
+  adminPassword: mein-neues-passwort
+  persistence:
+    enabled: true
+    type: sts
+    storageClassName: "local-path"
+    accessModes:
+      - ReadWriteOnce
+    size: 2Gi
+    finalizers:
+      - kubernetes.io/pvc-protection
+```
+Damit bekommt Grafana zwei GB im "local-path"-Storage. Jetzt ist wieder ein Update fällig.
+```console
+Saschas-MacBook-Pro:homelab sascha$ helm upgrade prometheus-stack prometheus-community/kube-prometheus-stack -n monitoring -f prometheus/values.yaml 
+Release "prometheus-stack" has been upgraded. Happy Helming!
+NAME: prometheus-stack
+LAST DEPLOYED: Mon Dec 14 12:54:30 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 3
+DESCRIPTION: Upgrade complete
+NOTES:
+kube-prometheus-stack has been installed. Check its status by running:
+  kubectl --namespace monitoring get pods -l "release=prometheus-stack"
+...
+```
+## Port-Forwarding durch LoadBalancer ersetzen
+Weiter oben hatten wir für die Erreichbarkeit des Grafana-Dashboards ein Port-Forwarding aktiviert. Das ist natürlich 
+keine Dauerlösung. Es muss also stattdessen ein Loadbalancer-Service her, der das Forwarding übernimmt.
+
+Wir müssen dafür eine YAML-Datei für einen Loadbalancer-Service anlegen. Fast genau wie bei Mealie:
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: grafana-pfw
+  name: grafana-pfw
+  namespace: monitoring
+spec:
+  ports:
+    - port: 3000
+      protocol: TCP
+      targetPort: 3000
+  selector:
+    app: grafana-pfw
+    type: Loadbalancer
+```
+Unten steht jetzt noch bei `selector:` für `app` der Phantasiewert 'grafana-pw'. Den müssen wir durch den richtigen 
+Namen der Anwendung ersetzen. Wie finden wir den? Indem wir z. B. in k9s auf dem bestehenden Grafana-Service `d` für 
+'describe' drücken, oder per `kubectl` die Beschreibung ansehen:
+```console
+Saschas-MacBook-Pro:homelab sascha$ k describe service prometheus-stack-grafana
+Name:                     prometheus-stack-grafana
+Namespace:                monitoring
+Labels:                   app.kubernetes.io/instance=prometheus-stack
+                          app.kubernetes.io/managed-by=Helm
+                          app.kubernetes.io/name=grafana
+                          app.kubernetes.io/version=13.4.0
+                          helm.sh/chart=grafana-15.0.0
+Annotations:              meta.helm.sh/release-name: prometheus-stack
+                          meta.helm.sh/release-namespace: monitoring
+Selector:                 app.kubernetes.io/instance=prometheus-stack,app.kubernetes.io/name=grafana
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.43.214.163
+IPs:                      10.43.214.163
+Port:                     http-web  80/TCP
+TargetPort:               grafana/TCP
+Endpoints:                10.42.0.232:3000
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+```
+Hier stehen als Selector sogar **zwei** Namen drin. Die müssen in der YAML-Datei dann **untereinander** aufgelistet werden:
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: grafana-pfw
+  name: grafana-pfw
+  namespace: monitoring
+spec:
+  ports:
+    - port: 3000
+      protocol: TCP
+      targetPort: 3000
+  selector:
+      app.kubernetes.io/instance: prometheus-stack 
+      app.kubernetes.io/name: grafana 
+  type: LoadBalancer
+```
+Jetzt können wir die YAML-Datei mit `kubectl` anwenden, um den Service anzulegen.
+```console
+Saschas-MacBook-Pro:homelab sascha$ k apply -f monitoring/loadbalancer.yaml 
+service/grafana-pfw configured
+
+Saschas-MacBook-Pro:prometheus sascha$ k get svc
+NAME                                        TYPE           CLUSTER-IP      EXTERNAL-IP    PORT(S)                      AGE
+alertmanager-operated                       ClusterIP      None            <none>         9093/TCP,9094/TCP,9094/UDP   4h28m
+grafana-pfw                                 LoadBalancer   10.43.114.193   192.168.64.6   3000:31709/TCP               28m
+prometheus-operated                         ClusterIP      None            <none>         9090/TCP                     4h28m
+prometheus-stack-grafana                    ClusterIP      10.43.214.163   <none>         80/TCP                       4h28m
+prometheus-stack-grafana-headless           ClusterIP      None            <none>         9094/TCP                     57m
+prometheus-stack-kube-prom-alertmanager     ClusterIP      10.43.209.210   <none>         9093/TCP,8080/TCP            4h28m
+prometheus-stack-kube-prom-operator         ClusterIP      10.43.114.102   <none>         443/TCP                      4h28m
+prometheus-stack-kube-prom-prometheus       ClusterIP      10.43.49.212    <none>         9090/TCP,8080/TCP            4h28m
+prometheus-stack-kube-state-metrics         ClusterIP      10.43.66.13     <none>         8080/TCP                     4h28m
+prometheus-stack-prometheus-node-exporter   ClusterIP      10.43.100.187   <none>         9100/TCP                     4h28m
+```
+Der neue Loadbalancer-Service läuft! Als EXTERNAL-IP sieht man hier die 192.168.64.6, über die das Grafana-Dashboard 
+jetzt auch mit dem Browser erreichbar sein sollte.
+
+BINGO!
+![Grafana-Seite via External IP](./images/Grafana-auf-Loadbalancer.png "Grafana per External IP erreichbar")
+Beim ersten Besuch der Grafana Dashboards haben wir gesehen, dass leider einige Daten mit den Default-Dashboards nicht 
+angezeigt wurden. Darum liegt im [GitHub-Repo von Mischa Van Der Burg](https://github.com/mischavandenburg/lab/blob/main/kubernetes/grafana/dashboards/simple-namespace-overview.json) 
+eine JSON-Datei, die eine Übersichtsseite konfiguriert, auf der wir unseren Cluster beobachten können.
+
+Dazu gehen wir in Grafana links auf den Menüpunkt "Dashboards" und klicken dann in der nächsten Seite in der rechten,
+oberen Ecke auf den Button "New" und dann "Import Dashboard". Auf der folgenden Seite fügen wir den Inhalt des JSON-Codes
+direkt in das Textfeld unten ein und klicken "Import".
+
+Danach sehen wir dann dieses schöne Dashboard:
+![Grafana Custom Dashboard](./images/Grafana-Custom-Dashboard.png "Grafana Custom Dashboard")
+
+Tja. Und damit sind wir am Ende dieses Kurses angelangt. Für einen anderen Kurs lege ich ein neues Projekt an.
