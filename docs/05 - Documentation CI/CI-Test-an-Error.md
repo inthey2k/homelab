@@ -2,10 +2,10 @@
 
 Diese Datei enthält absichtlich broken Links, um den CI-Workflow zu testen.
 
-## Fehlerhafter Markdown link
+## Fehlerhafter Markdown link (repariert)
 
-[Non-existing document](does-not-exist.md)
+[Kapitel-Index](00%20-%20Index.md)
 
-## Fehlerhafter Bilderlink 
+## Fehlerhafter Bilderlink (repariert)
 
-![Missing screenshot](../images/does-not-exist.png)
+![Screenshot](../images/Homarr-Startseite.png)
