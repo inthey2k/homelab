@@ -80,7 +80,7 @@ Der fehlgeschlagene Workflow ist hier öffentlich einsehbar:
 
 GitHub meldet:
 
-```console
+```bash
 Process completed with exit code 2.
 ```
 

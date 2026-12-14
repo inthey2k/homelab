@@ -8,7 +8,7 @@ Das Projekt wird auf [GitHub](https://github.com/lycheeverse/lychee) entwickelt.
 
 Die Installation erfolgt wie gewohnt über Homebrew:
 
-```
+```bash
 Saschas-MacBook-Pro:homelab sascha$ brew install lychee
 ==> Downloading Homebrew API data
 ✔︎ JSON API packages.arm64_golden_gate.jws.json                                                                                                                                           Downloaded   17.4MB/ 17.4MB
@@ -22,7 +22,7 @@ Saschas-MacBook-Pro:homelab sascha$ brew install lychee
 
 Anschließend kann die installierte Version überprüft werden:
 
-```
+```bash
 Saschas-MacBook-Pro:homelab sascha$ lychee --version
 lychee 0.24.2
 ```

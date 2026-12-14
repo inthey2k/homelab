@@ -6,7 +6,7 @@ Bevor wir eine automatisierte Pipeline in GitHub einrichten, testen wir zuerst l
 
 Im Hauptverzeichnis des homelab-Repositories führen wir folgendes Kommando aus:
 
-```
+```bash
 lychee --offline --verbose 'README.md' 'docs/**/*.md'
 ```
 
@@ -32,7 +32,7 @@ Alle 239 geprüften Links sind gültig. Die zehn ausgeschlossenen Links verweise
 
 Damit lokal und später auch in der CI-Pipeline dieselben Prüfregeln verwendet werden, legen wir im Hauptverzeichnis des Repositories eine Datei namens `lychee.toml` an.
 
-```
+```bash
 # Lychee configuration for the Homelab repository
 # Documentation Quality Assurance
 
@@ -42,7 +42,7 @@ offline = true
 
 Lychee liest diese Datei automatisch ein. Wir können deshalb beim nächsten Aufruf auf den Parameter `--offline` verzichten:
 
-```
+```bash
 lychee --verbose 'README.md' 'docs/**/*.md'
 ```
 
