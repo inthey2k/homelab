@@ -14,7 +14,7 @@ Ich verwende dazu den Open-Source-Link-Checker [Lychee](https://github.com/lyche
 - [05 - Positiv- und Negativtests](05%20-%20Tests.md)
 - [06 - Pull-Request-Integration](06%20-%20Pull-Request-Integration.md)
 - [07 - Branch Protection und Quality Gate](07%20-%20Branch%20Protection%20und%20Quality%20Gate.md)
-
+- [08 - Externe Links überprüfen](08%20-%20Externe%20Links%20&uuml;berpr&uuml;fen.md)
 ## Ziele
 
 - Automatisierte Prüfung interner Markdown-Links

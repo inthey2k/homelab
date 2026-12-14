@@ -42,3 +42,13 @@ Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kuberne
 - [05 - Persistent Storage für Monitoring](04%20-%20Monitoring/05%20-%20Persistent%20Storage%20f%C3%BCr%20Monitoring.md)
 - [06 - LoadBalancer für Monitoring](04%20-%20Monitoring/06%20-%20LoadBalancer%20f%C3%BCr%20Monitoring.md)
 
+### [05 - Documentation CI](05%20-%20Documentation%20CI/00%20-%20Index.md)
+
+- [01 - Lychee Installation](05%20-%20Documentation%20CI/01%20-%20Lychee%20Installation.md)
+- [02 - Lokale Linkvalidierung](05%20-%20Documentation%20CI/02%20-%20Lokale%20Linkvalidierung.md)
+- [03 - GitHub Automation](05%20-%20Documentation%20CI/03%20-%20GitHub%20Automation.md)
+- [04 - Öffentlicher CI-Status](05%20-%20Documentation%20CI/04%20-%20%C3%96ffentlicher%20CI-Status.md)
+- [05 - Positiv- und Negativtests](05%20-%20Documentation%20CI/05%20-%20Tests.md)
+- [06 - Pull-Request-Integration](05%20-%20Documentation%20CI/06%20-%20Pull-Request-Integration.md)
+- [07 - Branch Protection und Quality Gate](05%20-%20Documentation%20CI/07%20-%20Branch%20Protection%20und%20Quality%20Gate.md)
+- [08 - Externe Linkvalidierung](05%20-%20Documentation%20CI/08%20-%20Externe%20Links%20&uuml;berpr&uuml;fen.md)
