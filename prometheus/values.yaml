@@ -1,0 +1,4 @@
+grafana:
+  adminUser: admin
+  adminPassword: mein-neues-passwort
+
