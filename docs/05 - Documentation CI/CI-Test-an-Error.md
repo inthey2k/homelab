@@ -2,8 +2,7 @@
 
 Diese Datei enthält absichtlich broken Links, um den CI-Workflow zu testen.
 
-[Fehler für den Pull Request](./diesen-Link-gibt-es-nicht.txt)
-
+[Link repariert](../../README.md)
 
 ## Fehlerhafter Markdown link (repariert)
 
