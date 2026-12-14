@@ -4,8 +4,8 @@
 
 ## Lektionen
 
-- [01b - Installation und Command Completion](01b%20-%20Installation%20und%20Command%20Completion.md)
 - [01a - Kubernetes-Grundlagen](01a%20-%20Kubernetes-Grundlagen.md)
+- [01b - Installation und Command Completion](01b%20-%20Installation%20und%20Command%20Completion.md)
 - [02 - Erste Pods starten](02%20-%20Erste%20Pods%20starten.md)
 - [03 - Pods aus YAML-Dateien](03%20-%20Pods%20aus%20YAML-Dateien.md)
 - [04 - Interaktionen mit Pods](04%20-%20Interaktionen%20mit%20Pods.md)

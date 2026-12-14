@@ -5,8 +5,8 @@ Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kuberne
 
 ### [01 - Kubernetes](01%20-%20Kubernetes/00%20-%20Index.md)
 
-- [01b - Installation und Command Completion](01%20-%20Kubernetes/01b%20-%20Installation%20und%20Command%20Completion.md)
 - [01a - Kubernetes-Grundlagen](01%20-%20Kubernetes/01a%20-%20Kubernetes-Grundlagen.md)
+- [01b - Installation und Command Completion](01%20-%20Kubernetes/01b%20-%20Installation%20und%20Command%20Completion.md)
 - [02 - Erste Pods starten](01%20-%20Kubernetes/02%20-%20Erste%20Pods%20starten.md)
 - [03 - Pods aus YAML-Dateien](01%20-%20Kubernetes/03%20-%20Pods%20aus%20YAML-Dateien.md)
 - [04 - Interaktionen mit Pods](01%20-%20Kubernetes/04%20-%20Interaktionen%20mit%20Pods.md)
