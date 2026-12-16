@@ -1,6 +1,6 @@
 # Lokale Linkvalidierung
 
-Bevor wir eine automatisierte Pipeline in GitHub einrichten, testen wir zuerst lokal, ob alle Verlinkungen in unserer Dokumentation gültig sind.
+Bevor wir eine automatisierte Pipeline in GitHub einrichten, testen wir zuerst lokal, ob alle Links in unserer Dokumentation gültig sind.
 
 ## Erster Funktionstest
 
@@ -26,12 +26,13 @@ lychee --offline --verbose 'README.md' 'docs/**/*.md'
 ✅ 239 OK 🚫 0 Errors 👻 10 Excluded
 ```
 
-Alle 239 geprüften Links sind gültig. Die zehn ausgeschlossenen Links verweisen auf externe Websites (kubernetes.io, docker.com und github.com) oder lokale URLs (localhost:9000), die im Offline-Modus bewusst nicht geprüft werden.
+Alle 239 geprüften Links sind gültig. Die zehn ausgeschlossenen Links zeigen auf externe Websites (kubernetes.io, docker.com und github.com) oder lokale URLs (localhost:9000), die im Offline-Modus bewusst ignoriert werden sollen. Um die kümmern wir uns später in [Abschnitt 8](08%20-%20Externe%20Links%20&uuml;berpr&uuml;fen.md).
 
 ## Konfigurationsdatei 'lychee.toml'
 
-Damit lokal und später auch in der CI-Pipeline dieselben Prüfregeln verwendet werden, legen wir im Hauptverzeichnis des Repositories eine Datei namens `lychee.toml` an.
+Damit lokal und später auch in der CI-Pipeline dieselben Prüfregeln gelten, legen wir im Hauptverzeichnis des Repositories eine Datei namens `lychee.toml` an.
 
+Die enthält vorerst nur diesen einen Hinweis:
 ```bash
 # Lychee configuration for the Homelab repository
 # Documentation Quality Assurance
@@ -40,7 +41,7 @@ Damit lokal und später auch in der CI-Pipeline dieselben Prüfregeln verwendet 
 offline = true
 ```
 
-Lychee liest diese Datei automatisch ein. Wir können deshalb beim nächsten Aufruf auf den Parameter `--offline` verzichten:
+Lychee liest diese Datei automatisch ein. Wir können dadurch künftig auf den Parameter `--offline` verzichten:
 
 ```bash
 lychee --verbose 'README.md' 'docs/**/*.md'

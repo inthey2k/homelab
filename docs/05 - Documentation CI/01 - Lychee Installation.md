@@ -2,11 +2,11 @@
 
 Lychee ist ein in Rust geschriebener Open-Source-Link-Checker, der interne und externe Verlinkungen in Markdown- und HTML-Dateien automatisiert überprüfen kann.
 
-Das Projekt wird auf [GitHub](https://github.com/lycheeverse/lychee) entwickelt.
+Das Projekt ist auf GitHub zu finden: https://github.com/lycheeverse/lychee
 
 ## Installation unter macOS
 
-Die Installation erfolgt wie gewohnt über Homebrew:
+Die Installation geht ganz einfach mit Homebrew:
 
 ```bash
 Saschas-MacBook-Pro:homelab sascha$ brew install lychee
@@ -20,13 +20,13 @@ Saschas-MacBook-Pro:homelab sascha$ brew install lychee
 🍺  /opt/homebrew/Cellar/lychee/0.24.2: 9 files, 24.1MB
 ```
 
-Anschließend kann die installierte Version überprüft werden:
+Anschließend als ersten Test die Versionsnummer anzeigen:
 
 ```bash
 Saschas-MacBook-Pro:homelab sascha$ lychee --version
 lychee 0.24.2
 ```
 
-Lychee steht damit als Kommandozeilenwerkzeug zur Verfügung und kann unabhängig von Obsidian verwendet werden.
+Lychee läuft damit als Kommandozeilenwerkzeug und kann ohne Obsidian direkt von der Konsole verwendet werden.
 
-Für die spätere Integration in unsere CI-Pipeline existiert zudem eine eigene GitHub Action.
+Für die spätere Integration in unsere CI-Pipeline gibt es dafür zudem eine eigene GitHub Action.

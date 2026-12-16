@@ -1,21 +1,21 @@
 # GitHub Automation – Continuous Integration
 
-Nachdem die lokale Validierung der Markdown-Links mit Lychee funktioniert, automatisieren wir diese Prüfung in GitHub.
+Nachdem die lokale Validierung der Markdown-Links mit Lychee funktioniert, kann man diese Prüfung jetzt in GitHub mit "Actions" automatisieren. 
 
-Dazu verwenden wir GitHub Actions. Damit können wir bei bestimmten Ereignissen innerhalb unseres Repositories automatisch Prozesse ausführen lassen, ohne einen eigenen Build-Server betreiben zu müssen. Eine solche automatische Prüfung bei Änderungen am Repository ist Bestandteil der sogenannten Continuous Integration (CI).
+Damit können wir bei bestimmten Ereignissen innerhalb unseres Repositories automatisch Prozesse ausführen lassen, ohne einen eigenen Build-Server betreiben zu müssen. Eine solche automatische Prüfung bei Änderungen am Repository ist Bestandteil einer *Continuous Integration* (CI).
 
 ## Einrichtung eines Workflows
 
 GitHub sucht innerhalb des Repositories im Verzeichnis `.github/workflows/` nach Workflow-Definitionen im YAML-Format.
 
-Wir legen dieses Verzeichnis im Hauptverzeichnis unseres Repositories an:
+Wir legen also dieses Verzeichnis im Hauptverzeichnis unseres Repositories, und darunter die YAML-Datei an:
 
 ```bash
 mkdir -p .github/workflows
 vi .github/workflows/documentation-ci.yaml
 ```
 
-Analog zu den Kubernetes-Manifesten beschreiben wir auch hier deklarativ, was das System für uns tun soll.
+Analog zu den Kubernetes-Manifesten beschreibt auch dieses YAML deklarativ, was das System für uns tun soll.
 
 ```yaml
 name: Documentation CI
@@ -60,11 +60,11 @@ Unter `on` definiert man, welche Ereignisse den Workflow auslösen sollen.
 
 ### Berechtigungen
 
-Mit `permissions: contents: read` beschränken wir die Berechtigungen des Workflow-Tokens auf den lesenden Zugriff auf das Repository. Für die Linkvalidierung sind auch keine Schreibrechte erforderlich.
+Mit `permissions.contents: read` beschränken wir die Berechtigungen des Workflow-Tokens auf nur **lesenden** Zugriff auf das Repository. Für eine Linkvalidierung sind ja auch keine Schreibrechte erforderlich.
 
 ### Jobs und Runner
 
-Unter `jobs` werden die auszuführenden Jobs definiert. Unser Workflow besteht zunächst nur aus einem Job namens `link-check`.
+Unter `jobs` werden die auszuführenden Jobs definiert. Unser Workflow besteht zunächst nur aus dem einen Job namens `link-check`.
 
 Mit `runs-on: ubuntu-latest` legen wir fest, dass GitHub für diesen Job einen Ubuntu-Runner bereitstellt.
 
@@ -79,18 +79,17 @@ Wir verwenden zwei bereits existierende GitHub Actions:
 - [actions/checkout](https://github.com/actions/checkout) – Checkt den Inhalt unseres Repositories auf dem Runner aus.
 - [lycheeverse/lychee-action](https://github.com/lycheeverse/lychee-action) – Führt die Linkvalidierung mit Lychee durch.
 
-Mit `uses` geben wir die zu verwendende Action und deren Version an. Unter `with` übergeben wir die jeweiligen Parameter.
+Mit `uses` geben wir die zu verwendende Action (also den Aufruf des Tools) und deren Version an. Mit `with` übergeben wir die jeweiligen Parameter (s.u.).
+### Parameter der Lychee-Action
+Die vier Parameter, die die Action mit `with`erhält, sind:
 
-### Konfiguration der Lychee Action
-
-| Parameter | Bedeutung |
-|---|---|
-| `args` | Kommandozeilenargumente für Lychee |
-| `fail` | Der Workflow schlägt bei erkannten Linkfehlern fehl |
-| `failIfEmpty` | Die Prüfung schlägt auch fehl, wenn keine Links gefunden werden |
-| `jobSummary` | Erstellt eine Ergebniszusammenfassung auf GitHub |
-
-Die bereits lokal getestete Konfigurationsdatei `lychee.toml` wird auch auf dem Runner eingelesen. Damit gelten lokal und innerhalb der CI-Pipeline praktischerweise dieselben Prüfregeln.
+| Parameter     | Bedeutung                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `args`        | CLI-Argumente für Lychee, genau wie bei dem lokalen Aufruf                                                  |
+| `fail`        | Der Workflow soll bei erkannten Linkfehlern fehlschlagen                                                    |
+| `failIfEmpty` | Die Prüfung soll auch fehlschlagen, wenn gar keine Links gefunden werden (mal schauen, ob sich das bewährt) |
+| `jobSummary`  | Erstelle am Ende eine Ergebniszusammenfassung auf GitHub                                                    |
+Die bereits lokal getestete Konfigurationsdatei `lychee.toml` liest auch der Runner ein. Damit gelten lokal und innerhalb der CI-Pipeline praktischerweise dieselben Prüfregeln.
 
 ## Veröffentlichung des Workflows
 
@@ -106,7 +105,7 @@ GitHub erkennt die Workflow-Definition und startet aufgrund des Push-Ereignisses
 
 ## Erster erfolgreicher Durchlauf
 
-Unter dem Reiter [Actions](https://github.com/inthey2k/homelab/actions) dieses Repositories kann man live die Ausführungen der Workflows beobachten.
+Unter dem Reiter [Actions](https://github.com/inthey2k/homelab/actions) des Repositories kann man live die Ausführungen der Workflows beobachten.
 
 Der [erste Workflow-Durchlauf](https://github.com/inthey2k/homelab/actions/runs/49317008115) war auf Anhieb erfolgreich.
 
@@ -121,14 +120,13 @@ Der [erste Workflow-Durchlauf](https://github.com/inthey2k/homelab/actions/runs/
 
 Neben der eigentlichen Automatisierung bringt die Ausführung unter Linux einen weiteren Vorteil mit sich.
 
-Das Dateisystem unterscheidet dort im Gegensatz zu einer typischen macOS-Installation zwischen Groß- und Kleinschreibung. Dadurch können auch fehlerhafte Dateiverweise erkannt werden, die bei einer lokalen Prüfung auf dem MacBook möglicherweise unbemerkt bleiben.
+Das Dateisystem unterscheidet dort im Gegensatz zu einer typischen macOS-Installation zwischen Groß- und Kleinschreibung. Dadurch kann Lychee auch fehlerhafte Dateiverweise erkennen, die bei einer lokalen Prüfung auf dem MacBook möglicherweise unbemerkt bleiben.
 
 Außerdem wird nur der Stand des Repositories geprüft, der tatsächlich in Git eingecheckt wurde. Lokal vorhandene, aber nicht eingecheckte Dateien können somit keine fehlenden Referenzen verdecken.
-
-## Fazit
+## Geschafft!
 
 Unsere Dokumentation wird nun bei Änderungen am GitHub-Repository automatisch validiert.
 
-Damit haben wir eine erste funktionierende CI-Pipeline zur automatisierten Qualitätssicherung unserer Dokumentation eingerichtet.
+Damit haben wir eine erste funktionierende CI-Pipeline zur automatisierten Qualitätssicherung der Dokumentation.
 
-Ob die Pipeline tatsächlich zuverlässig auf Fehler reagiert, werden wir anschließend mit gezielten Positiv- und Negativtests überprüfen.
+Ob die Pipeline tatsächlich zuverlässig auf Fehler reagiert, prüfen wir noch mit gezielten Positiv- und Negativtests (Siehe Abschnitt [05 - Tests](05%20-%20Tests.md)).
