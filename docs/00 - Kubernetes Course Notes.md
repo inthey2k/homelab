@@ -1,5 +1,7 @@
 # Kubernetes Course Notes
-Dies sind meine eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kubernetes mit Rancher Desktop.
+Dieses Dokument begann mit eigenen Mitschriften und Notizen aus einem Onlinekurs zu Kubernetes mit Rancher Desktop. Inzwischen ist daraus aber ein kleines Projekt geworden, um meine DevOps-Skills zu erweitern. Die Teile 1 - 4 decken den Kubernetes-Kurs ab. Von Teil 5 an beschreibe ich, was ich danach gemacht habe. Der nächste Schritt war, diese Doku hier von einem monolithischen md-Dokument in IntelliJ auf einzelne Notizen in Obsidian umzuziehen und die Veröffentlichung in einen kleinen CI-Workflow zu integrieren.
+
+Im Anschluss an den Obsidian-Kurs werde ich noch einen weiteren Kubernetes-Kurs machen und die dort hinzugewonnenen Erkenntnisse hier ergänzen.
 
 ## Inhaltsverzeichnis
 

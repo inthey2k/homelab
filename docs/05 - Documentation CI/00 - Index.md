@@ -1,10 +1,14 @@
 # Documentation CI – Automatisierte Qualitätssicherung
 
-Ich verwende zur Dokumentation meines Homelabs jetzt Obisidian, statt die md-Datei endlos lange in IntelliJ weiterzuschreiben. Ziel ist, das Docs-as-Code-Prinzip anzuwenden und  das ganze über GitHub zu versionieren und veröffentlichen.
+Ich schreibe die Dokumentation meines Homelabs jetzt in Obsidian, statt die md-Datei endlos lange in IntelliJ weiterzuführen. Das wurde zu unübersichtlich und kaum noch zu managen. 
+
+Ziel ist, das *Docs-as-Code*-Prinzip anzuwenden und  die Notizen über GitHub zu versionieren und veröffentlichen.
 
 Zur Sicherung der Integrität der Dokumentation auch bei zukünftigen Änderungen, richte ich eine automatisierte QS ein. Quasi als Meta-Übung für einen CI-Workflow.
 
-Ich verwende dazu den Open-Source-Link-Checker [Lychee](https://github.com/lycheeverse/lychee), der sowohl lokal auf dem MacBook als auch innerhalb einer GitHub-Actions-Pipeline ausgeführt werden kann.
+Dazu verwende ich als ersten Schritt den Open-Source-Link-Checker [Lychee](https://github.com/lycheeverse/lychee), der sowohl lokal auf dem MacBook als auch innerhalb einer GitHub-Actions-Pipeline ausgeführt werden kann. Damit kann man die Links in einem Dokument auf Gültigkeit prüfen und verhindert somit z.B. fehlende Bildverweise oder nicht funktionierende Inhaltsverzeichnisse.
+
+Was später noch als QS-Tools hinzukommen können, sehe ich dann.
 ## Inhalt
 
 - [01 - Lychee Installation](01%20-%20Lychee%20Installation.md)
@@ -15,6 +19,7 @@ Ich verwende dazu den Open-Source-Link-Checker [Lychee](https://github.com/lyche
 - [06 - Pull-Request-Integration](06%20-%20Pull-Request-Integration.md)
 - [07 - Branch Protection und Quality Gate](07%20-%20Branch%20Protection%20und%20Quality%20Gate.md)
 - [08 - Externe Links überprüfen](08%20-%20Externe%20Links%20&uuml;berpr&uuml;fen.md)
+
 ## Ziele
 
 - Automatisierte Prüfung interner Markdown-Links
