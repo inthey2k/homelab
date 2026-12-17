@@ -30,7 +30,7 @@ Außerdem muss man noch den Pfad zu Zertifikatsdateien angeben, so dass `etcdctl
 3. --key /etc/kubernetes/pki/etcd/server.key
 ```
 
-Zertifikate werden später noch im Abschnitt [06 - CKA Course Notes/05-Security](06%20-%20CKA%20Course%20Notes/05-Security) behandelt.
+Zertifikate werden später noch im Abschnitt [05-Security](../05-Security/00-Index.md) behandelt.
 
 Das vollständige Kommando zum Spezifizieren der API-Version 3 sieht folgendermaßen aus:
 
