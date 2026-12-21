@@ -8,3 +8,10 @@ scheme = ["http", "https"]
 
 # Exclude private networks and localhost
 exclude_all_private = true
+
+# Accept successful responses and crawler restrictions
+accept = ["200..=299", "403"]
+
+# Retry temporarily failed requests
+max_retries = 3
+retry_wait_time = 15
