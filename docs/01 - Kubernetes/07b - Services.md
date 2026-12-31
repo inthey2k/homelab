@@ -84,12 +84,67 @@ Ein Fully Qualified Name für einen Service-Host setzt sich zusammen aus:
 
 Also zum Beispiel: `frontend.default.svc.cluster.local` in unserem Fall hier.
 
+# Existierenden Pod mit existierendem Service verknüpfen
+Damit ein Service (nachträglich) einen existierenden Pod exposen kann, muss im YAML des Services als `selector` das Label stehen, das den Pod identifiziert.
+
+## Beispiel-Pod:
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    tier: db
+  name: redis
+spec:
+  containers:
+  - image: redis:alpine
+    name: redis
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
+```
+## Beispiel-Service:
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: redis
+    tier: db
+  name: redis-service
+spec:
+  ports:
+  - port: 6379
+    protocol: TCP
+    targetPort: 6379
+  selector:
+    tier: db
+  type: ClusterIP
+status:
+  loadBalancer: {}
+```
+Über das Label `tier: db` kann der Service die Verknüpfung zum Pod herstellen.
+
+# Pod anlegen und direkt exposen
+Man kann auch direkt beim Anlegen eines Pods implizit einen Service mit anlegen. 
+
+Die aufwendigere Form ist:
+```bash
+$ kubectl run httpd --image=httpd:alpine && kubectl expose pod httpd --port=80
+```
+
+Einfacher geht es mit:
+```
+$ kubectl run httpd --image=httpd:alpine --port=80 --expose
+```
 # Service löschen
 Ganz simpel mit `k delete svc <servicename>`. Also z. B.:
 ```console
 Saschas-MacBook-Pro:utm-backup-manager sascha$ k delete svc my-app
 service "my-app" deleted from default namespace
 ```
+
 
 # NodePort-Service
 Wenn man einen NodePort-Service verwendet, dann kann man mit der Portnummer die Pods direkt über die IP-Adresse des Nodes erreichen. Schauen wir uns das mal an:

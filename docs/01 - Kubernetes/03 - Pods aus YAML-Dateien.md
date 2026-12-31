@@ -65,6 +65,9 @@ Um aus der YAML-Datei einen Pod zu erzeugen, gibt es zwei Möglichkeiten: create
 
 - `kubectl describe pod nginx-from-yaml`  Zeigt dann die Infos über den laufenden Pod
 
+## Pod bearbeiten
+Man kann die YAML-Datei bearbeiten und die Änderungen mit `kubectl apply -f <filename>` anwenden, aber man kann den laufenden Pod auch direkt bearbeiten mit `kubectl edit pod <name>`. Man landet dann in einer temporären YAML-Datei, die beim Speichern automatisch angewendet wird. Stoppt man den Pod, ist diese Änderung aber verloren.
+
 ---
 
 [Kapitelübersicht](00%20-%20Index.md) · [Kursübersicht](../00%20-%20Kubernetes%20Course%20Notes.md)
