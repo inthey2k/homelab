@@ -10,6 +10,13 @@ Eingabefeld zwischen Header und Tabelle. Dort kann man unter anderem eingeben, w
 möchte. Verfügbar sind alle Ressourcen, die auch mit `kubectl` ansprechbar sind. Gebe ich dort bspw. 'deployment' ein, 
 zeigt mir k9s statt der Pods die aktuellen Deployments.
 > INFO: Man kann in dieser Eingabezeile übrigens vorgeschlagene Kommandos mit der Tab-Taste vervollständigen.
+
+Die wichtigsten Kommandos an dieser Stelle:
+- `:ctx` - Kontext wechseln
+- `:pod` - Liste der Pods
+- `:deploy` - Liste der Deployments
+- `:service` - Liste der Services
+- `:namespace` - Namespace wechseln
 ## Hilfe
 Wenn man nicht weiter weiß, kann man jederzeit `?` eingeben, und eine Liste von Kommandos anzeigen lassen, die im 
 gewählten Kontext verfügbar sind.
