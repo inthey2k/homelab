@@ -79,7 +79,7 @@ Dies gibt ausführliche Informationen über den Pod zurück, wie z. B.:
 
 ## Demo mit selbst geschriebener YAML-Datei
 
-Mit vi habe ich diese Datei "from scratch" geschrieben: [13-sample-pod.yaml](./13-sample-pod.yaml).  Sie beschreibt einen simplen Pod mit dem Namen "nginx" und einem einzigen Container "nginx" darin.
+Mit vi habe ich eine YAML-Datei "from scratch" geschrieben.  Sie beschreibt einen simplen Pod mit dem Namen "nginx" und einem einzigen Container "nginx" darin.
 
 Um den Pod in dem separaten k3d-cka-Cluster zu erzeugen, müssen wir erst einmal sicherstellen, dass wir im richtigen Kontext (Cluster und Namespace) sind:
 
